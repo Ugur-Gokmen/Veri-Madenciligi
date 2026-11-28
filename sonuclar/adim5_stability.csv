@@ -1,0 +1,4 @@
+aday_model,yontem,k,j_42_123,j_42_999,j_123_999,kararlilik_ort,kararlilik_std,sure_sn
+"LDA (Genişletilmiş Twitter, k=20)",LDA,20,0.1034,0.1064,0.1112,0.107,0.0039,213.7
+"LDA (Genişletilmiş Twitter, k=30)",LDA,30,0.0857,0.0903,0.0951,0.0904,0.0047,189.4
+"NMF (Genişletilmiş Twitter, k=20)",NMF,20,0.8721,0.8418,0.7824,0.8321,0.0456,13.9

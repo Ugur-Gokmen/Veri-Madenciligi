@@ -1,0 +1,13 @@
+archive.zip
+*.csv
+data/
+data_processed/
+yerel_kullanim/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# sonuclar/ klasörü özet tablolar ve görseller için repoda tutulur (tweet metni / user içermez)
+!sonuclar/
+!sonuclar/*.csv
+!sonuclar/*.png

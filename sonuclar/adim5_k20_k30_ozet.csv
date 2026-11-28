@@ -1,0 +1,3 @@
+model,k,heldout_npmi,konu_cesitliligi,1b_ikili_jaccard_ort,1b_ikili_jaccard_std,konu_ort_jaccard,kararli_konu_sayisi,kararli_oran_pct
+"NMF (Genişletilmiş Twitter, k=20)",20,0.1341,0.61,0.6111,0.0196,0.6819,18,90.0
+"NMF (Genişletilmiş Twitter, k=30)",30,0.1658,0.5967,0.609,0.0234,0.6981,28,93.3

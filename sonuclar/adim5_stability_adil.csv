@@ -1,0 +1,7 @@
+kontrol,model,eslesme_1,eslesme_2,eslesme_3,jaccard_ort,jaccard_std,heldout_npmi,cesitlilik,heldout_perplexity,sure_sn
+1a_tohum_duyarliligi,"NMF (init=nndsvda, k=20)",0.8721,0.8418,0.7824,0.8321,0.0456,0.1341,0.61,,20.2
+1a_tohum_duyarliligi,"NMF (init=random, k=20)",0.8169,0.7705,0.7534,0.7803,0.0329,0.1298,0.605,,29.0
+1b_veri_alt_ornek_80pct,"NMF (k=20, 3x%80)",0.6335,0.5971,0.6028,0.6111,0.0196,,,,8.0
+1b_veri_alt_ornek_80pct,"LDA (k=20, 3x%80)",0.3873,0.3538,0.3491,0.3634,0.0208,,,,196.6
+1c_lda_yakinsama,"LDA (k=20, max_iter=20)",0.1034,,,0.1034,,0.1485,0.98,4133.9,
+1c_lda_yakinsama,"LDA (k=20, max_iter=60)",0.1057,,,0.1057,,0.1481,0.985,4021.3,321.5

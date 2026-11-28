@@ -1,0 +1,37 @@
+durak_listesi,yontem,k,sozluk_boyutu,npmi_coherence,konu_cesitliligi,heldout_perplexity,sure_sn
+Minimum,NMF,5,3282,0.0848,0.92,,0.92
+Minimum,LDA,5,3282,0.0521,0.86,1586.3,149.27
+Minimum,NMF,8,3282,0.1134,0.8625,,2.3
+Minimum,LDA,8,3282,0.0593,0.75,1861.0,142.38
+Minimum,NMF,10,3282,0.1086,0.84,,5.69
+Minimum,LDA,10,3282,0.0603,0.75,2020.8,131.01
+Minimum,NMF,15,3282,0.0993,0.7333,,5.19
+Minimum,LDA,15,3282,0.0794,0.7867,2357.1,113.45
+Minimum,NMF,20,3282,0.1072,0.695,,6.16
+Minimum,LDA,20,3282,0.085,0.805,2627.0,104.36
+Minimum,NMF,30,3282,0.1086,0.61,,14.53
+Minimum,LDA,30,3282,0.1109,0.86,3034.0,99.23
+Standart,NMF,5,3067,0.0915,0.92,,0.7
+Standart,LDA,5,3067,0.0439,0.8,2013.0,106.97
+Standart,NMF,8,3067,0.1003,0.7375,,0.92
+Standart,LDA,8,3067,0.0667,0.85,2428.0,94.87
+Standart,NMF,10,3067,0.0874,0.69,,2.37
+Standart,LDA,10,3067,0.0733,0.83,2642.6,101.2
+Standart,NMF,15,3067,0.1047,0.7133,,4.11
+Standart,LDA,15,3067,0.0933,0.8533,3040.9,88.39
+Standart,NMF,20,3067,0.0993,0.6,,8.12
+Standart,LDA,20,3067,0.108,0.885,3397.4,84.7
+Standart,NMF,30,3067,0.1233,0.56,,6.72
+Standart,LDA,30,3067,0.1358,0.9167,3772.7,77.72
+Genişletilmiş Twitter,NMF,5,2980,0.0862,0.76,,0.93
+Genişletilmiş Twitter,LDA,5,2980,0.05,0.88,2473.9,86.6
+Genişletilmiş Twitter,NMF,8,2980,0.1005,0.8125,,1.06
+Genişletilmiş Twitter,LDA,8,2980,0.0883,0.9,2978.5,73.3
+Genişletilmiş Twitter,NMF,10,2980,0.0912,0.68,,2.45
+Genişletilmiş Twitter,LDA,10,2980,0.094,0.93,3307.4,105.74
+Genişletilmiş Twitter,NMF,15,2980,0.1188,0.64,,5.04
+Genişletilmiş Twitter,LDA,15,2980,0.116,0.9067,3806.2,71.86
+Genişletilmiş Twitter,NMF,20,2980,0.1341,0.61,,5.88
+Genişletilmiş Twitter,LDA,20,2980,0.1485,0.98,4133.9,67.35
+Genişletilmiş Twitter,NMF,30,2980,0.1658,0.5967,,11.34
+Genişletilmiş Twitter,LDA,30,2980,0.1802,0.9733,4532.3,64.67
