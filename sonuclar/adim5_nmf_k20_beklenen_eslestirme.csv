@@ -1,0 +1,5 @@
+rol,olay,test_gunu,konu,kararlilik,ort_jaccard,atanmis_gun_tweet,n_komsu,yumusak_olay_pct,yumusak_ci95,yumusak_komsu_pct,yumusak_komsu_ust,yumusak_oran,yumusak_ci_ok,yumusak_p_raw,argmax_olay_pct,argmax_ci95,argmax_komsu_pct,argmax_komsu_ust,argmax_oran,argmax_ci_ok,argmax_p_raw,sonuc_etiket,uyari
+beklenen,Anneler Günü,2009-05-10,Konu 3,kararlı (>=0.5),0.7069,4836,8,10.557,"[9.98, 11.144]",5.546,6.234,1.9,True,0.0005,14.868,"[13.875, 15.86]",5.99,7.078,2.48,True,0.0005,eşleşti (yumuşak + argmax),-
+beklenen,Anneler Günü,2009-05-10,Konu 15,kararlı (>=0.5),0.6667,4836,8,6.74,"[6.348, 7.156]",3.379,3.841,1.99,True,0.0005,3.06,"[2.564, 3.557]",2.521,2.793,1.21,False,0.025,tanıma duyarlı,-
+beklenen,Babalar Günü,2009-06-21,Konu 3,kararlı (>=0.5),0.7069,4833,8,7.424,"[6.914, 7.949]",4.96,5.215,1.5,True,0.0005,8.732,"[7.945, 9.559]",4.941,5.313,1.77,True,0.0005,eşleşti (yumuşak + argmax),%100 olumsuz blok
+"önceden kaydedilmemiş, açıklayıcı",Anneler Günü,2009-05-10,Konu 3+15,kararlı (>=0.5) [3 & 15],0.6868,4836,8,17.297,"[16.455, 18.127]",8.924,10.029,1.94,True,0.0005,17.928,"[16.832, 18.962]",8.511,9.733,2.11,True,0.0005,eşleşti (yumuşak + argmax),-

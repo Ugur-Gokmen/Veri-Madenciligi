@@ -1,0 +1,5 @@
+rol,konu,tanim,n_pazar,n_haftaici,n_pazardisi_pzt_cmt,pazar_ort_pct,haftaici_ort_pct,pazar_eksi_haftaici_puan,pazar_bolu_haftaici,pazardisi_ort_pct,pazar_eksi_pazardisi_puan,pazar_bolu_pazardisi
+"önceden kaydedilmemiş, yöntem eki",Konu 3,Yumuşak,6,22,28,5.323,5.292,0.031,1.006,5.393,-0.07,0.987
+"önceden kaydedilmemiş, yöntem eki",Konu 3,Argmax,6,22,28,5.403,5.606,-0.203,0.964,5.755,-0.353,0.939
+"önceden kaydedilmemiş, yöntem eki",Konu 15,Yumuşak,6,22,28,3.293,3.185,0.108,1.034,3.238,0.055,1.017
+"önceden kaydedilmemiş, yöntem eki",Konu 15,Argmax,6,22,28,2.714,2.309,0.405,1.175,2.329,0.385,1.165

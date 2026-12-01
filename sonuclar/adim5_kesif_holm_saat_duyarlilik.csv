@@ -1,0 +1,5 @@
+rol,test_gunu,olay,konu,kararlilik,aktif_saat_sayisi,kismi_gun_le12,kapsanan_komsu_saat_pct,orijinal_yumusak_pct,saat_ag_yumusak_pct,orijinal_yumusak_oran,saat_ag_yumusak_oran,orijinal_argmax_pct,saat_ag_argmax_pct,orijinal_argmax_oran,saat_ag_argmax_oran,etiket
+"önceden kaydedilmemiş, yöntem eki",2009-06-04,NBA Finalleri,Konu 12,kararlı (>=0.5),8,1,36.43,5.618,5.542,1.25,1.23,6.745,6.795,1.31,1.32,"keşif · Holm geçti — saat kapsamı kısıtlı, yorumlanamaz"
+"önceden kaydedilmemiş, yöntem eki",2009-06-14,İran Seçimi / NBA Finalleri (çift olay penceresi),Konu 1,kararlı (>=0.5),3,1,9.41,6.291,6.004,1.31,1.25,5.634,5.303,1.4,1.32,"keşif · Holm geçti — saat kapsamı kısıtlı, yorumlanamaz"
+"önceden kaydedilmemiş, yöntem eki",2009-06-14,İran Seçimi / NBA Finalleri (çift olay penceresi),Konu 17,kararlı (>=0.5),3,1,9.41,8.114,7.682,1.25,1.18,9.286,9.075,1.27,1.24,"keşif · Holm geçti — saat kapsamı kısıtlı, yorumlanamaz"
+"önceden kaydedilmemiş, yöntem eki",2009-06-15,İran Seçimi,Konu 4,kararlı (>=0.5),24,0,100.0,3.788,3.712,1.66,1.63,3.169,3.094,1.9,1.86,keşif · Holm geçti (24/24 saat kapsamlı)

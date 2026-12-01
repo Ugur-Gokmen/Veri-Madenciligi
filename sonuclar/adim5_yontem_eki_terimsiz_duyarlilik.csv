@@ -1,0 +1,4 @@
+rol,olay,test_gunu,konu,terimsiz_olay_tweet,cikarilan_terimli_tweet,yumusak_olay_pct,yumusak_ci95,yumusak_komsu_pct,yumusak_komsu_ust,yumusak_oran,yumusak_ci_ok,argmax_olay_pct,argmax_ci95,argmax_komsu_pct,argmax_komsu_ust,argmax_oran,argmax_ci_ok
+"önceden kaydedilmemiş, yöntem eki",Anneler Günü,2009-05-10,Konu 3,4119,717,4.95,"[4.529, 5.385]",5.099,5.632,0.97,False,5.195,"[4.54, 5.899]",5.329,6.154,0.97,False
+"önceden kaydedilmemiş, yöntem eki",Anneler Günü,2009-05-10,Konu 15,4119,717,3.263,"[2.943, 3.581]",3.063,3.198,1.07,False,2.331,"[1.894, 2.792]",2.205,2.441,1.06,False
+"önceden kaydedilmemiş, yöntem eki",Babalar Günü,2009-06-21,Konu 3,4473,360,5.043,"[4.627, 5.483]",4.821,5.059,1.05,False,5.097,"[4.449, 5.746]",4.737,5.064,1.08,False

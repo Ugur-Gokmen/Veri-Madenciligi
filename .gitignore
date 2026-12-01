@@ -3,6 +3,7 @@ archive.zip
 data/
 data_processed/
 yerel_kullanim/
+powerbi_veri/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
@@ -11,3 +12,5 @@ __pycache__/
 !sonuclar/
 !sonuclar/*.csv
 !sonuclar/*.png
+!sonuclar/anomali_girdi/
+!sonuclar/anomali_girdi/*.csv
