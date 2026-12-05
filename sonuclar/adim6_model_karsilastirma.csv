@@ -1,0 +1,29 @@
+model,olcut,ort,std
+Taban çizgisi (çoğunluk sınıfı),dogruluk,0.582676,0.002223
+Taban çizgisi (çoğunluk sınıfı),makro_f1,0.368158,0.000888
+Taban çizgisi (çoğunluk sınıfı),roc_auc,0.5,0.0
+Taban çizgisi (çoğunluk sınıfı),kesinlik_olumlu,0.582676,0.002223
+Taban çizgisi (çoğunluk sınıfı),duyarlilik_olumlu,1.0,0.0
+Taban çizgisi (çoğunluk sınıfı),kesinlik_olumsuz,0.0,0.0
+Taban çizgisi (çoğunluk sınıfı),duyarlilik_olumsuz,0.0,0.0
+"Karar ağacı (var/yok, 500 kelime)",dogruluk,0.704191,0.003437
+"Karar ağacı (var/yok, 500 kelime)",makro_f1,0.678074,0.003869
+"Karar ağacı (var/yok, 500 kelime)",roc_auc,0.712232,0.003493
+"Karar ağacı (var/yok, 500 kelime)",kesinlik_olumlu,0.704303,0.003632
+"Karar ağacı (var/yok, 500 kelime)",duyarlilik_olumlu,0.848686,0.005961
+"Karar ağacı (var/yok, 500 kelime)",kesinlik_olumsuz,0.704069,0.009044
+"Karar ağacı (var/yok, 500 kelime)",duyarlilik_olumsuz,0.502495,0.006978
+Naive Bayes + TF-IDF,dogruluk,0.765017,0.00243
+Naive Bayes + TF-IDF,makro_f1,0.747877,0.002818
+Naive Bayes + TF-IDF,roc_auc,0.844284,0.002261
+Naive Bayes + TF-IDF,kesinlik_olumlu,0.756399,0.00086
+Naive Bayes + TF-IDF,duyarlilik_olumlu,0.880197,0.003833
+Naive Bayes + TF-IDF,kesinlik_olumsuz,0.783177,0.007286
+Naive Bayes + TF-IDF,duyarlilik_olumsuz,0.60421,0.002294
+Lojistik regresyon + TF-IDF,dogruluk,0.787868,0.001796
+Lojistik regresyon + TF-IDF,makro_f1,0.778296,0.002119
+Lojistik regresyon + TF-IDF,roc_auc,0.863905,0.001767
+Lojistik regresyon + TF-IDF,kesinlik_olumlu,0.796406,0.001557
+Lojistik regresyon + TF-IDF,duyarlilik_olumlu,0.854355,0.002787
+Lojistik regresyon + TF-IDF,kesinlik_olumsuz,0.77364,0.004981
+Lojistik regresyon + TF-IDF,duyarlilik_olumsuz,0.695047,0.003055

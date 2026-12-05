@@ -1,0 +1,17 @@
+kural,tweet,olumlu_orani,tahmin,pay
+"""not"" yok ve ""sad"" yok ve ""you"" yok ve ""miss"" yok",90353,0.6109,olumlu,0.6905
+"""not"" var ve ""wait"" yok ve ""you"" yok ve ""thanks"" yok",16169,0.3104,olumsuz,0.1236
+"""not"" yok ve ""sad"" yok ve ""you"" var ve ""miss"" yok",15505,0.7912,olumlu,0.1185
+"""not"" var ve ""wait"" yok ve ""you"" var ve ""sad"" yok",3277,0.5679,olumlu,0.025
+"""not"" yok ve ""sad"" yok ve ""you"" yok ve ""miss"" var",1528,0.1793,olumsuz,0.0117
+"""not"" yok ve ""sad"" var ve ""but"" yok ve ""happy"" yok",1430,0.0427,olumsuz,0.0109
+"""not"" var ve ""wait"" var ve ""can"" var ve ""but"" yok",1243,0.8319,olumlu,0.0095
+"""not"" yok ve ""sad"" yok ve ""you"" var ve ""miss"" var",643,0.3142,olumsuz,0.0049
+"""not"" var ve ""wait"" yok ve ""you"" yok ve ""thanks"" var",253,0.7075,olumlu,0.0019
+"""not"" yok ve ""sad"" var ve ""but"" var ve ""soon"" yok",168,0.2202,olumsuz,0.0013
+"""not"" var ve ""wait"" var ve ""can"" yok ve ""about"" yok",92,0.4348,olumsuz,0.0007
+"""not"" var ve ""wait"" yok ve ""you"" var ve ""sad"" var",84,0.1071,olumsuz,0.0006
+"""not"" var ve ""wait"" var ve ""can"" var ve ""but"" var",73,0.5616,olumlu,0.0006
+"""not"" yok ve ""sad"" var ve ""but"" yok ve ""happy"" var",20,0.35,olumsuz,0.0002
+"""not"" yok ve ""sad"" var ve ""but"" var ve ""soon"" var",6,0.8333,olumlu,0.0
+"""not"" var ve ""wait"" var ve ""can"" yok ve ""about"" var",4,1.0,olumlu,0.0

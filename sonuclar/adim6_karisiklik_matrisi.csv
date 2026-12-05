@@ -1,0 +1,13 @@
+model,gercek,tahmin,sayi,satir_orani
+"Karar ağacı (var/yok, 500 kelime)",olumsuz,olumsuz,27438,0.502472
+"Karar ağacı (var/yok, 500 kelime)",olumsuz,olumlu,27168,0.497528
+"Karar ağacı (var/yok, 500 kelime)",olumlu,olumsuz,11538,0.151334
+"Karar ağacı (var/yok, 500 kelime)",olumlu,olumlu,64704,0.848666
+Naive Bayes + TF-IDF,olumsuz,olumsuz,32994,0.604219
+Naive Bayes + TF-IDF,olumsuz,olumlu,21612,0.395781
+Naive Bayes + TF-IDF,olumlu,olumsuz,9135,0.119816
+Naive Bayes + TF-IDF,olumlu,olumlu,67107,0.880184
+Lojistik regresyon + TF-IDF,olumsuz,olumsuz,37954,0.695052
+Lojistik regresyon + TF-IDF,olumsuz,olumlu,16652,0.304948
+Lojistik regresyon + TF-IDF,olumlu,olumsuz,11105,0.145655
+Lojistik regresyon + TF-IDF,olumlu,olumlu,65137,0.854345

@@ -1,0 +1,9 @@
+model,bolme,tekrar_sayisi,n_egitim,n_sinav,olumlu_orani_sinav,ortak_kullanici_orani,dogruluk_ort,dogruluk_std,makro_f1_ort,makro_f1_std,roc_auc_ort,roc_auc_std
+Lojistik regresyon + TF-IDF,Rastgele 5 kat (kullanıcıya bakmadan),5,104678.4,26169.6,0.582676,0.19369,0.788082,0.003149,0.778522,0.003393,0.863536,0.00365
+Lojistik regresyon + TF-IDF,Kullanıcıya göre gruplu 5 kat (kullandığımız),5,104678.4,26169.6,0.582676,0.0,0.787868,0.001796,0.778296,0.002119,0.863905,0.001767
+Lojistik regresyon + TF-IDF,Zamana göre (a) tüm 1–15 Haziran,1,94986.0,35862.0,0.586693,0.123139,0.784452,,0.774598,,0.858567,
+Lojistik regresyon + TF-IDF,Zamana göre (b) yalnızca yeni kullanıcılar,1,94986.0,31446.0,0.581759,0.0,0.784329,,0.775178,,0.858731,
+Naive Bayes + TF-IDF,Rastgele 5 kat (kullanıcıya bakmadan),5,104678.4,26169.6,0.582676,0.19369,0.764574,0.003745,0.747472,0.004276,0.844435,0.003423
+Naive Bayes + TF-IDF,Kullanıcıya göre gruplu 5 kat (kullandığımız),5,104678.4,26169.6,0.582676,0.0,0.765017,0.00243,0.747877,0.002818,0.844284,0.002261
+Naive Bayes + TF-IDF,Zamana göre (a) tüm 1–15 Haziran,1,94986.0,35862.0,0.586693,0.123139,0.760833,,0.74333,,0.838911,
+Naive Bayes + TF-IDF,Zamana göre (b) yalnızca yeni kullanıcılar,1,94986.0,31446.0,0.581759,0.0,0.759238,,0.742688,,0.83828,
