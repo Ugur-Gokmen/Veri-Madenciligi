@@ -1169,6 +1169,91 @@ print(pd.DataFrame(taban_ozet)[['konu_no', 'kararlilik', 'ort_jaccard', 'taban_a
 
 md("""
 ---
+## 5.2 İsimlendirme · Bağımsız İsimlendirme Uyumu ve Uzlaşılan Konular
+Bu bölüm `sonuclar/isimlendirme_uzlasma.csv` ve `sonuclar/adim5_konu_kararlilik_k20.csv` özet tablolarını okuyarak (tweet metni **içermeden**) kodlayıcılar arası uyum ölçülerini, kategori dağılımlarını, isimlendirilebilir konu oranlarını, uzlaşılan konu–kararlılık eşlemesini ve *isimlendirilmiş ama kararsız* konuları raporlar.
+""")
+
+code(
+    "Bağımsız isimlendirme uyumunu (4 kategorili, 3 gruplu ve Cohen kappa), Excel I/J ve özet karşılaştırmasını, kategori dağılımını, isimlendirilebilir oranları ve uzlaşılan konu × kararlılık tablosunu üretir (tweet metni gösterilmez).",
+    """
+def _cohen_kappa(y1, y2):
+    labels = sorted(set(y1) | set(y2))
+    n = len(y1)
+    po = sum(a == b for a, b in zip(y1, y2)) / float(n)
+    pe = sum((sum(a == lb for a in y1) / float(n)) * (sum(b == lb for b in y2) / float(n)) for lb in labels)
+    return (po - pe) / (1.0 - pe) if pe < 1.0 else 1.0
+
+uz_path = os.path.join(OUT_DIR, 'isimlendirme_uzlasma.csv')
+kar_path = os.path.join(OUT_DIR, 'adim5_konu_kararlilik_k20.csv')
+df_uz = pd.read_csv(uz_path, keep_default_na=False)
+df_kar20 = pd.read_csv(kar_path, keep_default_na=False)
+
+# 1) Uyum hesabı (kategori_A ve kategori_B sütunlarından)
+map_3lu = lambda c: 'İsimlendirilebilir (İsimli + Ruh hali-rutin)' if c in ('İsimli konu', 'Ruh hali-rutin') else c
+kat3_A = df_uz['kategori_A'].map(map_3lu)
+kat3_B = df_uz['kategori_B'].map(map_3lu)
+
+calc_4lu = (df_uz['kategori_A'] == df_uz['kategori_B']).astype(int)
+calc_3lu = (kat3_A == kat3_B).astype(int)
+
+fark_I = int((calc_4lu != df_uz['kategori_uyumu_4lu'].astype(int)).sum())
+fark_J = int((calc_3lu != df_uz['kategori_uyumu_3lu'].astype(int)).sum())
+
+uyum_4_pct = float(calc_4lu.mean())
+uyum_3_pct = float(calc_3lu.mean())
+kappa_4 = _cohen_kappa(df_uz['kategori_A'].tolist(), df_uz['kategori_B'].tolist())
+kappa_3 = _cohen_kappa(kat3_A.tolist(), kat3_B.tolist())
+
+xlsx_ozet_4 = 0.1
+xlsx_ozet_3 = 0.5
+uyum_ozet_df = pd.DataFrame([
+    {'Olcut': '4 kategorili uyum oranı', 'Hesaplanan': f'{uyum_4_pct:.4f} ({int(calc_4lu.sum())}/20, %{uyum_4_pct*100:.1f})', 'Dosya_Sutun_Ozet': f'I sütunu toplam/20={df_uz["kategori_uyumu_4lu"].astype(int).mean():.4f} | Özet={xlsx_ozet_4}', 'Fark': f'satır farkı={fark_I}, özet farkı={abs(uyum_4_pct - xlsx_ozet_4):.6f}'},
+    {'Olcut': '4 kategorili Cohen kappa', 'Hesaplanan': f'{kappa_4:.4f}', 'Dosya_Sutun_Ozet': '(dosyada yok)', 'Fark': '-'},
+    {'Olcut': '3 gruplu uyum oranı (İsimli + Ruh hali birleşik)', 'Hesaplanan': f'{uyum_3_pct:.4f} ({int(calc_3lu.sum())}/20, %{uyum_3_pct*100:.1f})', 'Dosya_Sutun_Ozet': f'J sütunu toplam/20={df_uz["kategori_uyumu_3lu"].astype(int).mean():.4f} | Özet={xlsx_ozet_3}', 'Fark': f'satır farkı={fark_J}, özet farkı={abs(uyum_3_pct - xlsx_ozet_3):.6f}'},
+    {'Olcut': '3 gruplu Cohen kappa', 'Hesaplanan': f'{kappa_3:.4f}', 'Dosya_Sutun_Ozet': '(dosyada yok)', 'Fark': '-'},
+])
+print('=== KATEGORİ UYUM HESABI VE DOSYA KARŞILAŞTIRMASI ===')
+print(uyum_ozet_df.to_string(index=False))
+
+# isim_uyumu sayıları doğrudan dosyadan alınır
+isim_uyum_sirasi = ['tam', 'kısmi', 'uymuyor', 'karşılaştırılamaz']
+vc_iu = df_uz['isim_uyumu'].value_counts()
+isim_uyum_df = pd.DataFrame([{'isim_uyumu': k, 'sayi': int(vc_iu.get(k, 0))} for k in isim_uyum_sirasi])
+print('\\n=== İSİM UYUMU SAYILARI (Dosyadan) ===')
+print(isim_uyum_df.to_string(index=False))
+
+# 2) Kategori dağılımı (A, B, uzlaşılan) ve isimlendirilebilir konu oranı
+kategoriler = ['Ruh hali-rutin', 'İsimli konu', 'Bulgu değildir', 'Tekrar-birleştirilebilir']
+kat_dag_df = pd.DataFrame([{
+    'Kategori': k,
+    'A': int((df_uz['kategori_A'] == k).sum()),
+    'B': int((df_uz['kategori_B'] == k).sum()),
+    'Uzlasilan': int((df_uz['uzlasilan_kategori'] == k).sum()),
+} for k in kategoriler])
+print('\\n=== KATEGORİ DAĞILIMI (A, B, UZLAŞILAN) ===')
+print(kat_dag_df.to_string(index=False))
+
+isim_oran_df = pd.DataFrame([
+    {'Kodlayici': col_ad, 'Isimlendirilebilir_Sayi': int(df_uz[col].isin(['İsimli konu', 'Ruh hali-rutin']).sum()), 'Oran_Pct': round(100.0 * df_uz[col].isin(['İsimli konu', 'Ruh hali-rutin']).mean(), 1)}
+    for col_ad, col in [('A', 'kategori_A'), ('B', 'kategori_B'), ('Uzlasilan', 'uzlasilan_kategori')]
+])
+print('\\n=== İSİMLENDİRİLEBİLİR KONU ORANI (İsimli konu + Ruh hali-rutin) ===')
+print(isim_oran_df.to_string(index=False))
+
+# 3) Her konu için uzlaşılan kategori, isim ve kararlılık etiketi
+df_uz_kar = df_uz.merge(df_kar20[['konu_no', 'ort_jaccard', 'etiket']], on='konu_no', how='left')
+print('\\n=== UZLAŞILAN KATEGORİ, İSİM VE KARARLILIK TABLOSU (Konu 0..19) ===')
+print(df_uz_kar[['konu_no', 'uzlasilan_kategori', 'uzlasilan_isim', 'etiket', 'ort_jaccard']].to_string(index=False))
+
+# 4) İsimlendirilmiş ama kararsız konular
+isimli_kararsiz = df_uz_kar[df_uz_kar['uzlasilan_kategori'].isin(['İsimli konu', 'Ruh hali-rutin']) & (df_uz_kar['etiket'] == 'kararsız')]
+print('\\n=== İSİMLENDİRİLMİŞ AMA KARARSIZ KONULAR ===')
+print(isimli_kararsiz[['konu_no', 'uzlasilan_kategori', 'uzlasilan_isim', 'etiket', 'ort_jaccard']].to_string(index=False))
+"""
+)
+
+md("""
+---
 ## 5.10. Tanı Analizi *(Zaman Boyutu Olmadan — Konu 3 ve Konu 15)*
 - **(a) Kesinlik:** `213k` temiz kümede (`topic_id != -1`) `argmax` ataması **Konu 3** ve **Konu 15** olan tweet'lerin yüzde kaçının **Anneler Günü** terim kümesini, yüzde kaçının **Babalar Günü** terim kümesini içerdiği ölçülür.
 - **(b) Örneklem:** Bu iki konunun `argmax` tweet'lerinden sabit tohum (`SEED=42`) ile rastgele `10`'ar adet temiz örnek yalnızca `yerel_kullanim/tani_nmf_k20_konu3_15_ornekler.csv` dosyasına kaydedilir *(defterde gösterilmez)*.
@@ -2254,29 +2339,58 @@ for g_str in gun_sirali:
     })
 dim_date = pd.DataFrame(dim_date_rows)
 
-# 3) dim_topic (topic_id = -1 ve 0..19; isim_A/B/uzlasilan_isim BOS)
+# 3) dim_topic (topic_id = -1 ve 0..19; sonuclar/isimlendirme_uzlasma.csv mevcutsa doldurulur)
+uz_csv_pbi = os.path.join(OUT_DIR, 'isimlendirme_uzlasma.csv')
+uz_map_pbi = pd.read_csv(uz_csv_pbi, keep_default_na=False).set_index('konu_no') if os.path.exists(uz_csv_pbi) else None
 dim_topic_rows = [{
     'topic_id': -1,
     'gecici_etiket': 'Konu -1: Konu Atanamadı',
     'ust_15_kelime': '-',
     'kararlilik': '-',
     'boyut': int((fact_tweet['topic_id'] == -1).sum()),
-    'isim_A': '',
-    'isim_B': '',
-    'uzlasilan_isim': '',
+    'isim_A': '-',
+    'isim_B': '-',
+    'uzlasilan_kategori': '-',
+    'uzlasilan_isim': 'Konu atanamadı',
+    'isim_uyumu': '-',
+    'uzlasilan_hangi_konuyla_ayni': '',
+    'etiket': 'Konu -1: Konu atanamadı',
 }]
 for t_i in range(20):
     ilk3 = ', '.join([w.strip() for w in final_top15[t_i].split(',')][:3])
-    dim_topic_rows.append({
-        'topic_id': t_i,
-        'gecici_etiket': f'Konu {t_i}: {ilk3}',
-        'ust_15_kelime': final_top15[t_i],
-        'kararlilik': kar_map.loc[t_i, 'etiket'],
-        'boyut': int((fact_tweet['topic_id'] == t_i).sum()),
-        'isim_A': '',
-        'isim_B': '',
-        'uzlasilan_isim': '',
-    })
+    if uz_map_pbi is not None and t_i in uz_map_pbi.index:
+        ur = uz_map_pbi.loc[t_i]
+        uz_is = ur['uzlasilan_isim']
+        et_val = f'Konu {t_i}: {uz_is}' if str(uz_is).strip() != '' else f'Konu {t_i}: [bulgu değildir] {ilk3}'
+        dim_topic_rows.append({
+            'topic_id': t_i,
+            'gecici_etiket': f'Konu {t_i}: {ilk3}',
+            'ust_15_kelime': final_top15[t_i],
+            'kararlilik': kar_map.loc[t_i, 'etiket'],
+            'boyut': int((fact_tweet['topic_id'] == t_i).sum()),
+            'isim_A': ur['isim_A'],
+            'isim_B': ur['isim_B'],
+            'uzlasilan_kategori': ur['uzlasilan_kategori'],
+            'uzlasilan_isim': uz_is,
+            'isim_uyumu': ur['isim_uyumu'],
+            'uzlasilan_hangi_konuyla_ayni': '12' if t_i == 16 else '',
+            'etiket': et_val,
+        })
+    else:
+        dim_topic_rows.append({
+            'topic_id': t_i,
+            'gecici_etiket': f'Konu {t_i}: {ilk3}',
+            'ust_15_kelime': final_top15[t_i],
+            'kararlilik': kar_map.loc[t_i, 'etiket'],
+            'boyut': int((fact_tweet['topic_id'] == t_i).sum()),
+            'isim_A': '',
+            'isim_B': '',
+            'uzlasilan_kategori': '',
+            'uzlasilan_isim': '',
+            'isim_uyumu': '',
+            'uzlasilan_hangi_konuyla_ayni': '',
+            'etiket': f'Konu {t_i}: {ilk3}',
+        })
 dim_topic = pd.DataFrame(dim_topic_rows)
 
 # 4) dim_sentiment
