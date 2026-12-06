@@ -1318,7 +1318,67 @@ md("""
   2. Zaman boyutu kullanılmadan hesaplanan **içerik temelli zenginleşme kuralının** (`olay terimli tweet'lerde argmax payı >= %20 VE zenginleşme >= 3`) sağlanması.
 - **İsimlendirme Uyumu Notu:** İki grup üyesi arasındaki bağımsız isimlendirme uyumu ayrıca rapora yazılacak olup eşleşme koşulu olarak **aranmayacaktır.**
 - **Gerekçe (`2026-12-01`):** Zaman serisine bakılmadan önce anlamsal eşleşmeyi öznel yorum yerine doğrulanabilir sözlük/terim yoğunlaşması ölçütüne sabitlemek ve yalnızca içerik temelli eşiği geçen çiftleri (`3–Anneler`, `15–Anneler`, `3–Babalar`) beklenen çift olarak dondurmak (`BGT`, `İran` ve `NBA` için bu koşulu sağlayan konu çıkmadığından yalnızca terim izlemesiyle raporlanırlar).
+""")
 
+code(
+    "Zaman boyutu kullanılmadan NMF k=20 ve k=30 modellerinde olay terimli tweet'lerde içerik temelli zenginleşme tablolarını (ilk 3 konu, argmax payı, zenginleşme, kural sonucu) yükler/hesaplar ve k=30 Konu 15 (%19,88) sonucunu gösterir.",
+    """
+ZENG_CSV = os.path.join(OUT_DIR, 'adim5_icerik_temelli_zenginlesme_k20_k30.csv')
+if (not RUN_FULL_GRID) and os.path.exists(ZENG_CSV):
+    df_zeng = pd.read_csv(ZENG_CSV)
+else:
+    token_sets_z = df_prep['text_clean_base'].astype(str).str.lower().map(lambda s: set(re.findall(r'[a-z]+', s)))
+    z_rows = []
+    for k_z in [20, 30]:
+        nmf_z = NMF(n_components=k_z, init='nndsvda', max_iter=300, random_state=RANDOM_STATE).fit(X_tr_tw_tf)
+        W_z = nmf_z.transform(X_213k_tf)
+        rs_z = W_z.sum(axis=1)
+        val_z = rs_z > 0
+        W_zn = np.zeros_like(W_z, dtype=np.float64)
+        W_zn[val_z] = W_z[val_z] / rs_z[val_z, None]
+        tid_z = np.where(val_z, np.argmax(W_z, axis=1), -1)
+        base_z = {ti: float((tid_z[val_z] == ti).mean()) for ti in range(k_z)}
+        for o_ad, cfg in OLAY_TERIMLERI.items():
+            m_t = token_sets_z.map(lambda ts, ks=cfg['kelimeler']: not ts.isdisjoint(ks)).values
+            m_ev = val_z & m_t
+            cand = []
+            for ti in range(k_z):
+                arg_ev = float((tid_z[m_ev] == ti).mean())
+                soft_ev = float(W_zn[m_ev, ti].mean())
+                b_arg = base_z[ti]
+                zg = (arg_ev / b_arg) if b_arg > 0 else 0.0
+                gc = (arg_ev * 100.0 >= 20.0) and (zg >= 3.0)
+                cand.append((arg_ev, soft_ev, ti, b_arg, zg, gc))
+            cand.sort(key=lambda x: (x[0], x[1]), reverse=True)
+            any_p = any(x[5] for x in cand)
+            for r_i, (arg_ev, soft_ev, ti, b_arg, zg, gc) in enumerate(cand[:3], start=1):
+                ilk3_z = ', '.join(vocab_tw[np.argsort(nmf_z.components_[ti])[::-1][:3]])
+                z_rows.append({
+                    'model': f'NMF_k{k_z}', 'k': k_z, 'olay': o_ad,
+                    'terimli_tweet_toplam': int(m_t.sum()), 'terimli_tweet_atanmis': int(m_ev.sum()),
+                    'sira': r_i, 'konu_no': ti, 'ilk3_kelime': ilk3_z,
+                    'yumusak_pay_pct': round(100.0 * soft_ev, 2),
+                    'argmax_pay_pct': round(100.0 * arg_ev, 2),
+                    'taban_argmax_pct': round(100.0 * b_arg, 2),
+                    'zenginlesme_oran': round(zg, 2),
+                    'kural_saglandi': bool(gc),
+                    'kural_sonucu': 'içerik temelli beklenen konu' if gc else ('konu düzeyinde eşleşme yok' if not any_p else 'eşik altı'),
+                    'olay_kural_ozeti': 'içerik temelli beklenen konu var' if any_p else 'konu düzeyinde eşleşme yok',
+                })
+    df_zeng = pd.DataFrame(z_rows)
+    df_zeng.to_csv(ZENG_CSV, index=False, encoding='utf-8')
+
+cols_zeng = ['olay', 'terimli_tweet_atanmis', 'sira', 'konu_no', 'ilk3_kelime', 'yumusak_pay_pct', 'argmax_pay_pct', 'taban_argmax_pct', 'zenginlesme_oran', 'kural_sonucu']
+print('=== İÇERİK TEMELLİ ZENGİNLEŞTİRME · NMF k=20 (Zaman Boyutu Olmadan, İlk 3 Konu) ===')
+print(df_zeng[df_zeng['k'] == 20][cols_zeng].to_string(index=False))
+print('\\n=== İÇERİK TEMELLİ ZENGİNLEŞTİRME · NMF k=30 (Zaman Boyutu Olmadan, İlk 3 Konu) ===')
+print(df_zeng[df_zeng['k'] == 30][cols_zeng].to_string(index=False))
+k30_c15 = df_zeng[(df_zeng['k'] == 30) & (df_zeng['olay'] == 'Anneler Günü') & (df_zeng['konu_no'] == 15)].iloc[0]
+print(f"\\nk=30 Anneler Günü Konu 15: argmax_pay_pct = %{k30_c15['argmax_pay_pct']:.2f} (eşik >= %20,00 altında; fark = -{20.0 - k30_c15['argmax_pay_pct']:.2f} puan), zenginleşme = {k30_c15['zenginlesme_oran']:.2f}x -> {k30_c15['kural_sonucu']}")
+"""
+)
+
+md("""
 ---
 ## 5.11. `NMF k=20` Konu × Zaman Serisi, Beklenen Olay Eşleştirmesi ve Keşif Tablosu
 """)
@@ -1956,8 +2016,9 @@ print(pd.DataFrame(duzeltme_rows).to_string(index=False))
 # ------------------------------------------------------------------
 # YÖNTEM EKİ 3: TERİMSİZ DUYARLILIK (Yorumsuz)
 # ------------------------------------------------------------------
+terimsiz_ciftler = [(o, k, g, s) for o, k, g, s, _ in beklenen_ciftler] + [('Babalar Günü', 15, '2009-06-21', True)]
 terimsiz_rows = []
-for olay_ad, k_no, g_str, s17, _ in beklenen_ciftler:
+for olay_ad, k_no, g_str, s17 in terimsiz_ciftler:
     col_ind = f'ind_{olay_ad}'
     mask_terimsiz = (df_atanmis[col_ind].values == 0)
     idx_o_tf = np.where((df_atanmis['day_str'].values == g_str) & mask_terimsiz)[0]
@@ -2192,6 +2253,16 @@ df_holm_saat = pd.DataFrame(holm_saat_rows)
 df_holm_saat.to_csv(os.path.join(OUT_DIR, 'adim5_kesif_holm_saat_duyarlilik.csv'), index=False)
 print('\\n=== 5.12e. KEŞİFTE HOLM GEÇEN 4 SATIR: SAAT KAPSAMI VE YENİDEN AĞIRLIKLANDIRMA ===')
 print(df_holm_saat.to_string(index=False))
+"""
+)
+
+code(
+    "Terimsiz duyarlılık tablosuna eklenen Babalar Günü x Konu 15 (21 Haziran) satırını diğer üç satırla birlikte gösterir (yorumsuz; Babalar Günü x konu 15 önceden kaydedilmemiş bir keşiftir).",
+    """
+df_ter_guncel = pd.read_csv(os.path.join(OUT_DIR, 'adim5_yontem_eki_terimsiz_duyarlilik.csv'))
+print('=== TERİMSİZ DUYARLILIK TABLOSU (Babalar Günü x Konu 15 Dahil, 4 Satır) ===')
+print(df_ter_guncel.to_string(index=False))
+print('Not: Babalar Günü x konu 15 önceden kaydedilmemiş bir keşiftir.')
 """
 )
 
@@ -2852,6 +2923,35 @@ md("""
 ---
 ### KARAR (Adım 4 OLAP, Adım 5 Tamamlama ve Adım 7 Kümeleme):
 *(İsimlendirme `isim_A / isim_B / uzlasilan_isim` girişleri ve sonraki adımlar için grup onayı beklenmektedir.)*
+""")
+
+md("""
+---
+## Adım 9 · Etik ve Mahremiyet Değerlendirmesi *(Revize — İfade ve Gerekçeler Gözden Geçirilecek)*
+- **Kullanıcı adlarını dışarıda bıraktık:** Biz tüm analiz tablolarından, OLAP yıldız şemasından ve defter çıktılarından kullanıcı adlarını çıkarıp yalnızca anonim `user_gid` kullandık, çünkü kamuya açık veri olsa bile kişi bazlı analiz mahremiyet sorunudur.
+- **Kimler zarar görebilir (otomatik etiket ve yanlılık):** Biz otomatik emoticon etiketi ile ironi ve lehçe kullanımı nedeniyle belirli kullanıcı gruplarının duygusunun sistematik olarak yanlış okunabileceğini ve zarar görebileceğini not ettik, ancak veride demografik bilgi olmadığı için hata farklarını gruplara göre ölçemedik (`[BEKLİYOR: sınıflandırma ve değerlendirme sonuçları]`).
+- **Açık rıza ve silinen tweet riski:** Biz veri kümesinin büyük olasılıkla kullanıcıların açık rızası olmadan toplandığını ve platformdan silinen tweet'lerin hâlâ veri kümesinde bulunabileceğini not ettik, çünkü veri toplama koşullarının bir kaynaktan doğrulanması gerekir.
+- **Yeniden kimliklendirme ve ekip içi paylaşım:** Biz defter çıktılarında ve repoda ham veya temsilî tweet metni göstermedik; ancak konu isimlendirmesi için bahsetme ve URL'leri temizlenmiş temsilî tweet içeren yerel dosyaların yalnızca ekip içinde paylaşıldığını ve repo dışında tutulduğunu belirtiyoruz, çünkü tweet metni arama yoluyla yazarına ulaştırabilir.
+- **Gözetim aracına dönüşme riskini azalttık:** Biz konu × zaman izlemesini yalnızca günlük toplulaştırılmış serilerle kurup OLAP `fact_tweet` tablosunda (`213.496` satır) `user_gid` ve metne yer vermeyerek kişi bazlı gözetim riskini azalttık ama tamamen ortadan kaldırmadık, çünkü aynı yöntem kullanıcı kimliğiyle birleştirilirse kişi veya grup izleme aracına dönüşebilir.
+- **Yapay zekâ kullanım beyanı:** Biz kod üretiminde yapay zekâ aracı kullanıldığını beyan ettik (`[BEKLİYOR: ekip arkadaşınızın yapay zekâ cevabı]`); ayrıntılı beyan raporun sonundaki ilgili bölümde yer alacaktır.
+""")
+
+md("""
+---
+## Adım 10 · "Neye Güvenmiyorum" *(Revize — Sunumda İlk 5 Madde Önceliklidir)*
+1. **Otomatik etiket tavanı:** Biz model başarısının gerçek insan duygusunu eksiksiz yansıttığına güvenmiyoruz, çünkü etiketler emoticon kuralıyla otomatik üretilmiştir ve başarının bir kısmı yapay olabilir (`[BEKLİYOR: sınıflandırma ve değerlendirme sonuçları]`).
+2. **Olay eşleşmesi ile isimlendirme çelişkisi:** Biz `k = 20` konularının takvim olaylarıyla tematik olarak örtüştüğünü iddia etmeye güvenmiyoruz, çünkü iki tanımda da tam eşleşen tek konu olan Konu `3` "bulgu değildir" sınıfındadır, Konu `15` ise yalnızca yumuşak tanımda eşleşmiş olup uzlaşılan adı ("Mutluluk ve iyi hissetme") olayla ilişkili değildir; konu düzeyinde adlandırılmış ve olaya özgül konu bulunamamıştır (`[BEKLİYOR: k = 50 kararı]`).
+3. **Olay eşleşmelerinin terime bağlı olması:** Biz konu düzeyindeki olay eşleşmelerinin olay terimlerinden bağımsız bir tematik kayma olduğuna güvenmiyoruz, çünkü olay terimli tweet'ler çıkarıldığında oranlar `0,97x–1,08x`'e (`Babalar Günü × Konu 15` keşif satırında `1,10x–1,29x`) düşmüş ve hiçbirinde güven aralığı koşulu sağlanmamıştır (`[BEKLİYOR: k = 50 kararı]`).
+4. **Son 9 gündeki tek sınıflı rejim kayması:** Biz `17–25 Haziran` blokundaki (`44.908` temiz tweet) konu–duygu örüntülerine güvenmiyoruz, çünkü son `9` günün `%100`'ü olumsuz etiketlidir ve bu büyük olasılıkla bir toplama artefaktıdır (nedeni doğrulanmadı); konu–duygu ilişkisi yalnızca ilk dönemde yorumlanabilir (`[BEKLİYOR: anomali tespiti sonuçları]`).
+5. **Zaman boşlukları ve kısmi saat kapsamı:** Biz günlük payların her gün için aynı kesinlikte olduğuna güvenmiyoruz, çünkü `81` günlük takvimde yalnızca `48` aktif gün vardır (`33` gün eksiktir), `27/48` gün kısmi saat kapsamlıdır (`<= 12` saat), `15` gün `< 6` saat ve yalnızca `9` gün `24/24` saat kapsamlıdır.
+6. **Konu isimlendirmesinin öznelliği ve şans düzeyinde uyum:** Biz konu isimlendirmesinin nesnel ve tekrarlanabilir olduğuna güvenmiyoruz, çünkü bağımsız kategori uyumu `4` kategoride `%10` (`κ = -0,20`), `3` grupta `%50` (`κ = -0,03`) ile şansı aşmamıştır; isim uyumu `8` tam / `8` kısmi / `3` uymuyor / `1` karşılaştırılamaz, uzlaşılan isimlendirilebilir oran `%70`'tir (`14/20`) ve ayrışmanın bir kısmı betimleyici/yorumlayıcı tarz farkından kaynaklanmaktadır (`[BEKLİYOR: ekip arkadaşınızın yapay zekâ cevabı]`).
+7. **Kararlılık, çeşitlilik ve yorumlanabilirlik sınırları:** Biz kararlılık ve model metriklerinin tüm konuların anlamlı ve ayrışık olduğunu gösterdiğine güvenmiyoruz, çünkü LDA tohumlar arası kararsızdır (`≈ 0,10`), NMF `k = 20` çeşitliliği düşüktür (`0,61`), Konu `18` (`0,23`) ve `19` (`0,43`) isimlendirildiği hâlde kararsızdır; öte yandan `3`, `6`, `7`, `8` ve `17` numaralı konular kararlı (`0,67–0,84`) olduğu hâlde isimlendirilememiştir (kararlılık yorumlanabilirlik göstermez).
+8. **Sert `argmax` atamasının zayıflığı:** Biz sert `argmax` atamasına güvenmiyoruz, çünkü tweet'lerin yalnızca `≈ %43`'ünde (`%42,87`) baskın konu ağırlığı `>= 0,5`'tir (`medyan 0,40`); OLAP'taki tek konu ataması bu yüzden belirsizdir.
+9. **Hacmi yetersiz olaylar:** Biz BGT, İran ve NBA için konu düzeyinde eşleşme çıkmamasını etki yokluğu saymaya güvenmiyoruz, çünkü olay terimli tweet toplamı küçüktür (`BGT 148`, `İran 175`, `NBA 324`; BGT olay gününde `57`, İran günlerinde günde `5–18`, NBA günlerinde `4–32` ve `14 Haziran`'da `69` tweet), bu da etkinin olmadığını değil ölçüm gücünün yetersizliğini gösterir.
+10. **Keşif tablosunda çoklu test, bağımsızlık varsayımı ve saat kapsamı:** Biz keşif tablosunun pozitif satırlarına güvenmiyoruz, çünkü `217` testin ham eşikte tesadüfen `≈ 10,85` eşleşmesi beklenir ve bootstrap tweet'leri bağımsız sayar (hashtag veya aynı kişinin tekrarları `p` değerlerini iyimser kılabilir); Holm'u iki tanımda geçen dört satırın üçü saat kapsamı yüzünden yorumlanamaz (`4 Haziran` Konu `12`; `14 Haziran` Konu `1` ve `17`), biri (`15 Haziran` Konu `4`) olayla ilişkisizdir; yalnızca bir tanımda geçen beş satır (ör. `21 Haziran × Konu 15`) önceden kaydedilmemiş keşiftir.
+11. **Haftalık eğilimin dar kapsamı:** Biz haftalık eğilimlerin genel bir dönem trendini kanıtladığına güvenmiyoruz, çünkü hesap yalnızca `7` hafta (`16` tam gün) üzerinde kaba bootstrap güven aralığına dayanmaktadır ve büyüklükler sınırlıdır (yumuşak payda `≈ 0,07–0,11`, `argmax` payında `≈ 0,06–0,21` puan/hafta; azalan konulardan hiçbirinde güven aralığı anlamlı değildir).
+12. **Kümeleme ayrışmasının zayıflığı:** Biz kümelemenin ayrık tweet segmentleri bulduğuna güvenmiyoruz, çünkü siluet çok düşüktür (`0,03–0,10`), yöntemler uyuşmamaktadır (`ARI 0,16`) ve seçilen `k = 20` denenen ızgara sınırındadır.
+13. **Tarihsel genelleme, bot kalıntısı ve kodlama/kısa metin sınırı:** Biz verinin bugünü ya da tüm platformu temsil ettiğine güvenmiyoruz, çünkü örneklem 2009 İngilizce ABD ağırlıklıdır, kullanıcı başına `5` tweet sınırına (`1.581.466 → 1.206.385`) rağmen bot hesaplar tamamen elenmemiştir, veride kodlama kusurları (`iï¿½m` vb.) vardır ve kısa tweet'lerde sıfır vektör nedeniyle `7.898` belge konu modelinde, `609` tweet kümelemede dışarıda kalmıştır.
 """)
 
 nb['cells'] = cells

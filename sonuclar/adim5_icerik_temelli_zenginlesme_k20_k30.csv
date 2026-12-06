@@ -1,0 +1,31 @@
+model,k,olay,terimli_tweet_toplam,terimli_tweet_atanmis,sira,konu_no,ilk3_kelime,yumusak_pay_pct,argmax_pay_pct,taban_argmax_pct,zenginlesme_oran,kural_saglandi,kural_sonucu,olay_kural_ozeti
+NMF_k20,20,Anneler Günü,2590,2590,1,3,"day, long, mother",24.75,33.67,5.91,5.7,True,içerik temelli beklenen konu,içerik temelli beklenen konu var
+NMF_k20,20,Anneler Günü,2590,2590,2,15,"happy, birthday, mother",18.58,21.08,2.24,9.41,True,içerik temelli beklenen konu,içerik temelli beklenen konu var
+NMF_k20,20,Anneler Günü,2590,2590,3,9,"home, sick, bored",5.7,5.6,5.32,1.05,False,eşik altı,içerik temelli beklenen konu var
+NMF_k20,20,Babalar Günü,1549,1549,1,3,"day, long, mother",19.49,26.53,5.91,4.49,True,içerik temelli beklenen konu,içerik temelli beklenen konu var
+NMF_k20,20,Babalar Günü,1549,1549,2,9,"home, sick, bored",6.05,8.07,5.32,1.52,False,eşik altı,içerik temelli beklenen konu var
+NMF_k20,20,Babalar Günü,1549,1549,3,15,"happy, birthday, mother",9.55,7.42,2.24,3.31,False,eşik altı,içerik temelli beklenen konu var
+NMF_k20,20,BGT Finali,149,148,1,16,"feel, bad, better",10.3,14.19,10.05,1.41,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,BGT Finali,149,148,2,12,"sad, makes, watching",8.3,9.46,5.54,1.71,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,BGT Finali,149,148,3,19,"fun, hope, tonight",4.39,8.78,6.22,1.41,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,İran Seçimi,175,175,1,12,"sad, makes, watching",11.92,16.57,5.54,2.99,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,İran Seçimi,175,175,2,16,"feel, bad, better",9.34,12.57,10.05,1.25,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,İran Seçimi,175,175,3,10,"new, need, phone",8.91,12.57,12.03,1.05,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,NBA Finalleri,326,324,1,17,"tomorrow, bed, school",8.92,12.04,7.48,1.61,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,NBA Finalleri,326,324,2,13,"wish, tonight, luck",6.13,8.64,2.82,3.07,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k20,20,NBA Finalleri,326,324,3,12,"sad, makes, watching",7.25,8.33,5.54,1.5,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,Anneler Günü,2590,2590,1,3,"day, long, mother",22.68,31.78,4.77,6.66,True,içerik temelli beklenen konu,içerik temelli beklenen konu var
+NMF_k30,30,Anneler Günü,2590,2590,2,15,"happy, birthday, mother",16.89,19.88,1.91,10.41,False,eşik altı,içerik temelli beklenen konu var
+NMF_k30,30,Anneler Günü,2590,2590,3,9,"home, bored, finally",4.53,4.9,4.43,1.11,False,eşik altı,içerik temelli beklenen konu var
+NMF_k30,30,Babalar Günü,1549,1549,1,3,"day, long, mother",17.64,24.79,4.77,5.19,True,içerik temelli beklenen konu,içerik temelli beklenen konu var
+NMF_k30,30,Babalar Günü,1549,1549,2,9,"home, bored, finally",4.78,6.46,4.43,1.46,False,eşik altı,içerik temelli beklenen konu var
+NMF_k30,30,Babalar Günü,1549,1549,3,14,"sorry, hear, sucks",3.57,5.94,2.34,2.54,False,eşik altı,içerik temelli beklenen konu var
+NMF_k30,30,BGT Finali,149,148,1,10,"wait, tonight, awesome",7.56,12.84,4.77,2.69,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,BGT Finali,149,148,2,22,"bad, news, hurts",5.49,10.14,3.18,3.18,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,BGT Finali,149,148,3,15,"happy, birthday, mother",5.85,6.76,1.91,3.54,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,İran Seçimi,175,175,1,20,"need, help, money",6.55,14.86,7.8,1.9,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,İran Seçimi,175,175,2,12,"sad, makes, watching",9.88,10.29,3.72,2.76,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,İran Seçimi,175,175,3,29,"sick, feeling, hate",4.95,8.0,5.24,1.53,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,NBA Finalleri,326,324,1,10,"wait, tonight, awesome",8.2,10.49,4.77,2.2,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,NBA Finalleri,326,324,2,27,"school, week, hate",3.92,8.33,6.04,1.38,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok
+NMF_k30,30,NBA Finalleri,326,324,3,26,"hope, better, soon",4.36,6.79,2.8,2.42,False,konu düzeyinde eşleşme yok,konu düzeyinde eşleşme yok

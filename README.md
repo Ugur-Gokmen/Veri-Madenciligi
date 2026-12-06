@@ -60,6 +60,21 @@ Defter `02` ve `03` çalışmaya başlamadan önce `data_processed/` çıktılar
 
 > \*`user_gid` kimliği girdi sırasından bağımsız olması için **benzersiz kullanıcı adlarının alfabetik sıralanmasıyla (`0..N-1`)** deterministik üretilmiştir. Bu düzeltme `GroupShuffleSplit` sıra indeksini güncellediği için önceki `sort=False` taslak değerleri (`130.872 / 32.727`) `130.848 / 32.751` olarak kesinleşmiştir.
 
+### Sağlama Özeti (`01` Güncel Çıktı Doğrulaması)
+
+| Dosya (`data_processed/`) | Satır Sayısı | `sum(user_gid)` | `sum(y)` |
+|---|---:|---:|---:|
+| `master_200k.csv` | **213.998** | `19.710.005.322` | `97.279` |
+| `topic_50k.csv` | **49.993** | `4.604.455.936` | `22.622` |
+| `cluster_15k.csv` | **14.981** | `1.385.233.897` | `6.819` |
+| `prep_all_200k.csv` | **213.496** | `19.661.908.223` | `97.035` |
+| `clf_main_6apr_15jun.csv` | **163.599** | `15.090.440.928` | `95.331` |
+| `shift_jun16.csv` | **4.989** | `457.814.876` | `1.704` |
+| `shift_jun17_25.csv` | **44.908** | `4.113.652.419` | `0` |
+
+- **Doğrulanan Çalışma Ortamı Sürümleri:** `Python 3.10.11` · `pandas 2.3.3` · `numpy 2.2.6` · `scikit-learn 1.7.2` · `scipy 1.15.3` · `matplotlib 3.10.9` (`SEED = 42`).
+- **Uyarı:** Farklı sürümlerde satır sayıları tutarsa da `sum(user_gid)` tutmuyorsa durup yazın.
+
 ---
 
 ## Gizlilik ve Veri Yönetimi Kuralları
