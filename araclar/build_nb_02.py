@@ -2340,6 +2340,21 @@ print(df_egim.tail(3).sort_values('yumusak_egim_puan_hafta', ascending=True).to_
 """
 )
 
+md("""
+---
+## 5.14 k=50 ek analizi: ÖN KAYIT *(Tarih: 2026-12-06)*
+
+1. Motivasyon: k=20 konuları olaya özgül ayrışmadı (tam eşleşen konu 3 isimlendirilemedi; keşifler terim kaynaklı). Bu önceden kaydedilmemiş bir ek analizdir.
+2. YALNIZCA k=50 denenecek, tek deneme. Sonuç ne olursa olsun başka k (30, 40, 60 vb.) denenmeyecek ve bu kural değiştirilmeyecek.
+3. Model: topic_50k eğitim bölümü, aynı vectorizer (STOP_TWITTER, min_df=10, max_df=0.50, 2.980 terim), NMF(n_components=50, init='nndsvda', max_iter=300, random_state=42); 213k temiz kümeye yalnızca transform.
+4. İçerik temelli beklenen konu: olay terimli tweet'lerde argmax payı >= %20 VE zenginleşme >= 3x (k=20'deki kural). Beş olay terim kümesi dondurulmuş listedir (Anneler, Babalar, BGT, İran, NBA).
+5. Kararlılık: kuralı geçen konular için 3 farklı %80 alt örnekte (aynı yöntem, aynı sözlük) konu bazında üst-15 Jaccard; >= 0,5 "kararlı".
+6. Olaya özgül adlandırılmış konu tanımı: (i) 4'ü geçer, (ii) kararlıdır, (iii) iki kodlayıcı bağımsız olarak temsilî 10 tweet'in en az 7'sinin olayla ilgili olduğunu işaretler ve isim olayla ilişkilidir (bu insan adımıdır, ajan yapmaz), (iv) zaman kriterini sağlar.
+7. Zaman kriteri: 5.6 kriteri (komşu +-7 gün, olay günü hariç, >=1.000 tweet'li günler, yumuşak VE argmax, bootstrap B = 20.000), duygu karışımı kontrolü, saat kapsamı kontrolü ve saat-ağırlıklı oran.
+8. Kapsam: yalnızca 4'ü geçen konular analiz edilir; 50 konu x tüm olay günü keşif taraması YAPILMAYACAK. Terimsiz duyarlılık çalıştırılmayacak (olaya özgül bir konu zaten o terimlerden oluşur); onun yerine olay terimli tweet'lerin konudaki payı (kesinlik) raporlanacak.
+9. Raporlama: sonuç olumsuz olsa da yazılır; k=20 sonuçları silinmez, yanına konur.
+""")
+
 # ==============================================================================
 # STEP 4: OLAP STAR SCHEMA, POWER BI & ANOMALY INPUTS
 # ==============================================================================
