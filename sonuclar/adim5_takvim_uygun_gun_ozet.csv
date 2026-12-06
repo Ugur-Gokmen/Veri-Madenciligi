@@ -1,0 +1,17 @@
+kategori,alt_grup,gun_sayisi,kural_esigi,durum
+Genel uygunluk,Toplam aktif gün,48,-,bilgi
+Genel uygunluk,Dışlanan: 17-25 Haziran bloğu,9,blok == 0,dışlandı
+Genel uygunluk,Dışlanan: blok dışı & <6 saat,14,aktif_saat >= 6,dışlandı
+Genel uygunluk,"Dışlanan: blok dışı, >=6 saat & <1.000 tweet",0,toplam_tweet >= 1000,dışlandı
+Genel uygunluk,Uygun gün toplamı,25,tüm 3 koşul,uygun
+H1 test edilebilirlik,Cuma (uygun),3,>= 3,test edilebilir
+H1 test edilebilirlik,Diğer günler (uygun),22,>= 10,test edilebilir
+H2 test edilebilirlik,Hafta içi Pzt-Cum (uygun),14,>= 10,test edilebilir
+H2 test edilebilirlik,Hafta sonu Cmt-Paz (uygun),11,>= 5,test edilebilir
+Haftanın günü dağılımı,Pazartesi (uygun / toplam),5,toplam=9,uygun_degil=4
+Haftanın günü dağılımı,Salı (uygun / toplam),3,toplam=6,uygun_degil=3
+Haftanın günü dağılımı,Çarşamba (uygun / toplam),1,toplam=5,uygun_degil=4
+Haftanın günü dağılımı,Perşembe (uygun / toplam),2,toplam=6,uygun_degil=4
+Haftanın günü dağılımı,Cuma (uygun / toplam),3,toplam=6,uygun_degil=3
+Haftanın günü dağılımı,Cumartesi (uygun / toplam),5,toplam=8,uygun_degil=3
+Haftanın günü dağılımı,Pazar (uygun / toplam),6,toplam=8,uygun_degil=2

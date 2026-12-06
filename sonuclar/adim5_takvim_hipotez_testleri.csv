@@ -1,0 +1,5 @@
+hipotez,seri,konu_no,uzlasilan_isim,test_tanimi,test_edilebilir,n_hedef,n_karsi,hedef_ort_pct,hedef_ci95,karsi_ort_pct,karsi_ci95,fark_puan,fark_ci95,oran,oran_ci95,fark_p_raw,oran_p_raw,fark_p_holm,oran_p_holm,etiket
+H1,birincil (saat_std),4,Takip ve teşekkür etkileşimi,Cuma vs diğer günler,True,3,22,4.6659,"[4.4324, 4.8547]",3.9148,"[3.7415, 4.0512]",0.7511,"[+0.5036, +1.0027]",1.1919,"[1.1258, 1.2649]",0.0052,0.02045,0.0052,0.02045,eşleşti
+H2,birincil (saat_std),0,İş ve çalışma yorgunluğu,Hafta içi (Pzt-Cum) vs hafta sonu (Cmt-Paz),True,14,11,3.31,"[3.1293, 3.4946]",2.6147,"[2.3764, 2.8439]",0.6954,"[+0.4055, +0.9955]",1.266,"[1.1446, 1.4131]",0.00025,0.0001,0.0005,0.0002,eşleşti
+H1,duyarlılık (ham),4,Takip ve teşekkür etkileşimi,Cuma vs diğer günler,True,3,22,4.7398,"[4.6280, 4.8813]",3.9372,"[3.7954, 4.0583]",0.8026,"[+0.6336, +0.9898]",1.2039,"[1.1572, 1.2586]",0.00035,0.0024,0.0004,0.0024,eşleşti
+H2,duyarlılık (ham),0,İş ve çalışma yorgunluğu,Hafta içi (Pzt-Cum) vs hafta sonu (Cmt-Paz),True,14,11,3.3049,"[3.0969, 3.5144]",2.6246,"[2.4227, 2.8100]",0.6802,"[+0.4029, +0.9745]",1.2592,"[1.1465, 1.3931]",0.0002,0.00015,0.0004,0.0003,eşleşti

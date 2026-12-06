@@ -2569,6 +2569,478 @@ md("""
 10. Raporlama: ne olursa olsun yazılır; k=20 ve k=50 sonuçları değişmez.
 """)
 
+md("""
+---
+## 5.15 Takvim örüntüsü ek analizi (ön kayıtlı; hoca cevabı bekleniyor)
+Yukarıdaki `5.15 ÖN KAYIT` kuralları değiştirilmeden uygulanmıştır: birincil seri `gunluk_konu_serisi_saat_std.csv` (`topic_id != -1` paydasıyla saat-standardizasyonlu günlük yumuşak pay), duyarlılık serisi ise aynı uygunluk koşullarıyla `gunluk_konu_serisi_ham.csv` serisidir (`k=20` ve `k=50` sonuçları değişmez; çıktılarda tweet metni yoktur).
+""")
+
+code(
+    "5.15 ön kayıt kurallarını (uygun gün ve test edilebilirlik kontrolü; H1 ve H2 için B=20.000 çift yönlü permütasyon testi, bootstrap %95 GA ve Holm düzeltmesi; ham seri duyarlılığı; 18 konu x 2 = 36 testlik negatif kontrol tablosu; followfriday pozitif kontrol tablosu; haftanın günlerine göre görsel) çalıştırır, sonuclar/ altına CSV ve PNG kaydeder (tweet metni gösterilmez).",
+    """
+ANOM_DIR_515 = os.path.join(OUT_DIR, 'anomali_girdi')
+STD_CSV_515 = os.path.join(ANOM_DIR_515, 'gunluk_konu_serisi_saat_std.csv')
+HAM_CSV_515 = os.path.join(ANOM_DIR_515, 'gunluk_konu_serisi_ham.csv')
+DIM_CSV_515 = os.path.join(ANOM_DIR_515, 'dim_date.csv')
+
+OUT_UYGUN_515 = os.path.join(OUT_DIR, 'adim5_takvim_uygun_gun_ozet.csv')
+OUT_HIP_515 = os.path.join(OUT_DIR, 'adim5_takvim_hipotez_testleri.csv')
+OUT_NEG_515 = os.path.join(OUT_DIR, 'adim5_takvim_negatif_kontrol.csv')
+OUT_FF_515 = os.path.join(OUT_DIR, 'adim5_takvim_followfriday_destek.csv')
+OUT_PNG_515 = os.path.join(OUT_DIR, 'adim5_takvim_haftanin_gunu_gorsel.png')
+
+# 1) Veri yükleme (birincil ve duyarlılık günlük serileri; yoksa bellekten hesaplama yedeği)
+dow_names_tr_515 = {0: 'Pazartesi', 1: 'Salı', 2: 'Çarşamba', 3: 'Perşembe', 4: 'Cuma', 5: 'Cumartesi', 6: 'Pazar'}
+dow_order_515 = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
+dow_short_515 = {'Pazartesi': 'Pzt', 'Salı': 'Sal', 'Çarşamba': 'Çar', 'Perşembe': 'Per', 'Cuma': 'Cum', 'Cumartesi': 'Cmt', 'Pazar': 'Paz'}
+
+if os.path.exists(STD_CSV_515) and os.path.exists(HAM_CSV_515) and os.path.exists(DIM_CSV_515):
+    df_std_515 = pd.read_csv(STD_CSV_515)
+    df_ham_515 = pd.read_csv(HAM_CSV_515)
+    df_dim_515 = pd.read_csv(DIM_CSV_515)
+else:
+    # Defter baştan ve temiz sonuclar/ klasörüyle çalıştırılırsa Adım 4 öncesi serileri birebir üret
+    tam24_515 = [g for g in gun_sirali if gun_aktif_saat[g] == 24]
+    ref_24_list = []
+    for tg in tam24_515:
+        vc_h = df_atanmis.loc[df_atanmis['day_str'] == tg, 'saat'].value_counts().reindex(range(24), fill_value=0).values.astype(float)
+        ref_24_list.append(vc_h / vc_h.sum())
+    q_ref_515 = np.mean(ref_24_list, axis=0)
+    q_ref_515 = q_ref_515 / q_ref_515.sum()
+
+    ham_rows_515, std_rows_515, dim_rows_515 = [], [], []
+    for g_str in gun_sirali:
+        g_dt = pd.Timestamp(g_str)
+        tot_n = int((df_prep['day_str'].values == g_str).sum())
+        at_idx = gun_indeksleri[g_str]
+        n_hr = int(gun_aktif_saat[g_str])
+        dow_i = int(g_dt.dayofweek)
+        dim_rows_515.append({
+            'tarih': g_str,
+            'haftanin_gunu': dow_names_tr_515[dow_i],
+            'hafta_sonu': int(dow_i >= 5),
+            'aktif_saat_sayisi': n_hr,
+            'blok_17_25_bayragi': int(g_dt >= pd.Timestamp('2009-06-17')),
+        })
+        sat_h = {'tarih': g_str, 'toplam_tweet': tot_n, 'atanmis_tweet': len(at_idx)}
+        sat_s = {'tarih': g_str, 'toplam_tweet': tot_n, 'atanmis_tweet': len(at_idx), 'aktif_saat_sayisi': n_hr, 'saat_std_uygulandi': int(n_hr >= 6)}
+        for ki in range(20):
+            sat_h[f'soft_k{ki}'] = round(float(W_at_norm[at_idx, ki].mean()), 6)
+        if n_hr < 6:
+            for ki in range(20):
+                sat_s[f'soft_k{ki}'] = np.nan
+        else:
+            hrs_d = df_atanmis.loc[at_idx, 'saat'].values
+            w_sum, soft_acc = 0.0, np.zeros(20, dtype=np.float64)
+            for h in range(24):
+                hm = (hrs_d == h)
+                if hm.sum() > 0:
+                    w_sum += q_ref_515[h]
+                    soft_acc += q_ref_515[h] * W_at_norm[at_idx[hm], :].mean(axis=0)
+            soft_std_v = soft_acc / w_sum
+            for ki in range(20):
+                sat_s[f'soft_k{ki}'] = round(float(soft_std_v[ki]), 6)
+        ham_rows_515.append(sat_h)
+        std_rows_515.append(sat_s)
+    df_ham_515 = pd.DataFrame(ham_rows_515)
+    df_std_515 = pd.DataFrame(std_rows_515)
+    df_dim_515 = pd.DataFrame(dim_rows_515)
+
+m_std_515 = df_std_515.merge(df_dim_515[['tarih', 'haftanin_gunu', 'hafta_sonu', 'blok_17_25_bayragi']], on='tarih')
+m_ham_515 = df_ham_515.merge(df_dim_515[['tarih', 'haftanin_gunu', 'hafta_sonu', 'aktif_saat_sayisi', 'blok_17_25_bayragi']], on='tarih')
+
+# Kural 5 uygun gün koşulu: aktif_saat_sayisi >= 6 VE 17-25 Haz dışı VE >= 1.000 tweet
+uygun_mask_515 = (
+    (m_std_515['aktif_saat_sayisi'] >= 6) &
+    (m_std_515['blok_17_25_bayragi'] == 0) &
+    (m_std_515['toplam_tweet'] >= 1000)
+)
+m_std_515['uygun_gun'] = uygun_mask_515.astype(int)
+m_ham_515['uygun_gun'] = uygun_mask_515.astype(int)
+
+es_515 = m_std_515[uygun_mask_515].reset_index(drop=True)
+eh_515 = m_ham_515[uygun_mask_515].reset_index(drop=True)
+
+n_toplam_gun = len(m_std_515)
+n_uygun_gun = int(uygun_mask_515.sum())
+n_blok_gun = int((m_std_515['blok_17_25_bayragi'] == 1).sum())
+n_kismi_dis_gun = int(((m_std_515['blok_17_25_bayragi'] == 0) & (m_std_515['aktif_saat_sayisi'] < 6)).sum())
+n_kucuk_dis_gun = int(((m_std_515['blok_17_25_bayragi'] == 0) & (m_std_515['aktif_saat_sayisi'] >= 6) & (m_std_515['toplam_tweet'] < 1000)).sum())
+
+n_cuma_uygun = int((es_515['haftanin_gunu'] == 'Cuma').sum())
+n_diger_uygun = int((es_515['haftanin_gunu'] != 'Cuma').sum())
+n_hafta_ici_uygun = int((es_515['hafta_sonu'] == 0).sum())
+n_hafta_sonu_uygun = int((es_515['hafta_sonu'] == 1).sum())
+
+h1_test_edilebilir = (n_cuma_uygun >= 3) and (n_diger_uygun >= 10)
+h2_test_edilebilir = (n_hafta_sonu_uygun >= 5) and (n_hafta_ici_uygun >= 10)
+
+# Uygun gün ve test edilebilirlik özeti tablosu
+uygun_ozet_rows = [
+    {'kategori': 'Genel uygunluk', 'alt_grup': 'Toplam aktif gün', 'gun_sayisi': n_toplam_gun, 'kural_esigi': '-', 'durum': 'bilgi'},
+    {'kategori': 'Genel uygunluk', 'alt_grup': 'Dışlanan: 17-25 Haziran bloğu', 'gun_sayisi': n_blok_gun, 'kural_esigi': 'blok == 0', 'durum': 'dışlandı'},
+    {'kategori': 'Genel uygunluk', 'alt_grup': 'Dışlanan: blok dışı & <6 saat', 'gun_sayisi': n_kismi_dis_gun, 'kural_esigi': 'aktif_saat >= 6', 'durum': 'dışlandı'},
+    {'kategori': 'Genel uygunluk', 'alt_grup': 'Dışlanan: blok dışı, >=6 saat & <1.000 tweet', 'gun_sayisi': n_kucuk_dis_gun, 'kural_esigi': 'toplam_tweet >= 1000', 'durum': 'dışlandı'},
+    {'kategori': 'Genel uygunluk', 'alt_grup': 'Uygun gün toplamı', 'gun_sayisi': n_uygun_gun, 'kural_esigi': 'tüm 3 koşul', 'durum': 'uygun'},
+    {'kategori': 'H1 test edilebilirlik', 'alt_grup': 'Cuma (uygun)', 'gun_sayisi': n_cuma_uygun, 'kural_esigi': '>= 3', 'durum': 'test edilebilir' if h1_test_edilebilir else 'güvenilmez'},
+    {'kategori': 'H1 test edilebilirlik', 'alt_grup': 'Diğer günler (uygun)', 'gun_sayisi': n_diger_uygun, 'kural_esigi': '>= 10', 'durum': 'test edilebilir' if h1_test_edilebilir else 'güvenilmez'},
+    {'kategori': 'H2 test edilebilirlik', 'alt_grup': 'Hafta içi Pzt-Cum (uygun)', 'gun_sayisi': n_hafta_ici_uygun, 'kural_esigi': '>= 10', 'durum': 'test edilebilir' if h2_test_edilebilir else 'güvenilmez'},
+    {'kategori': 'H2 test edilebilirlik', 'alt_grup': 'Hafta sonu Cmt-Paz (uygun)', 'gun_sayisi': n_hafta_sonu_uygun, 'kural_esigi': '>= 5', 'durum': 'test edilebilir' if h2_test_edilebilir else 'güvenilmez'},
+]
+for d_ad in dow_order_515:
+    sub_d = m_std_515[m_std_515['haftanin_gunu'] == d_ad]
+    uygun_ozet_rows.append({
+        'kategori': 'Haftanın günü dağılımı',
+        'alt_grup': f'{d_ad} (uygun / toplam)',
+        'gun_sayisi': int((sub_d['uygun_gun'] == 1).sum()),
+        'kural_esigi': f"toplam={len(sub_d)}",
+        'durum': f"uygun_degil={int((sub_d['uygun_gun'] == 0).sum())}"
+    })
+df_uygun_ozet = pd.DataFrame(uygun_ozet_rows)
+df_uygun_ozet.to_csv(OUT_UYGUN_515, index=False)
+
+# Konu meta bilgileri (isimlendirme_uzlasma.csv ve adim5_konu_kararlilik_k20.csv)
+uz_515 = pd.read_csv(os.path.join(OUT_DIR, 'isimlendirme_uzlasma.csv'))
+kar_515 = pd.read_csv(os.path.join(OUT_DIR, 'adim5_konu_kararlilik_k20.csv'))
+uz_map_515 = uz_515.set_index('konu_no')
+kar_map_515 = kar_515.set_index('konu_no')
+
+# 2) İki yönlü permütasyon testi (B = 20.000) + gün bazında bootstrap %95 GA + Holm
+def takvim_perm_bootstrap_515(vals, grp_mask, n_perm=20000, seed=RANDOM_STATE):
+    vals = np.asarray(vals, dtype=np.float64)
+    grp_mask = np.asarray(grp_mask, dtype=bool)
+    n = len(vals)
+    n1 = int(grp_mask.sum())
+    n2 = n - n1
+    g1 = vals[grp_mask]
+    g2 = vals[~grp_mask]
+    m1 = float(g1.mean())
+    m2 = float(g2.mean())
+    diff_obs = m1 - m2
+    ratio_obs = (m1 / m2) if m2 > 0 else np.inf
+    log_r_obs = float(np.log(ratio_obs)) if (m1 > 0 and m2 > 0) else np.inf
+
+    # Gün etiketleri üzerinde B = 20.000 permütasyon
+    rng_p = np.random.RandomState(seed)
+    idx_p = np.argsort(rng_p.random((n_perm, n)), axis=1)[:, :n1]
+    S = float(vals.sum())
+    s1 = vals[idx_p].sum(axis=1)
+    m1_p = s1 / n1
+    m2_p = (S - s1) / n2
+    diff_p = m1_p - m2_p
+    log_r_p = np.log(m1_p / m2_p)
+
+    p_raw_fark = max(float(np.mean(np.abs(diff_p) >= abs(diff_obs) - 1e-15)), 1.0 / (n_perm + 1))
+    p_raw_oran = max(float(np.mean(np.abs(log_r_p) >= abs(log_r_obs) - 1e-15)), 1.0 / (n_perm + 1))
+
+    # Gün bazında bootstrap %95 GA (grup ortalamaları, fark puan ve oran)
+    rng_b = np.random.RandomState(seed)
+    b1 = g1[rng_b.randint(0, n1, size=(n_perm, n1))].mean(axis=1)
+    b2 = g2[rng_b.randint(0, n2, size=(n_perm, n2))].mean(axis=1)
+    m1_ci = np.percentile(100.0 * b1, [2.5, 97.5])
+    m2_ci = np.percentile(100.0 * b2, [2.5, 97.5])
+    diff_ci = np.percentile(100.0 * (b1 - b2), [2.5, 97.5])
+    ratio_ci = np.percentile(b1 / b2, [2.5, 97.5])
+
+    return {
+        'n1': n1, 'n2': n2,
+        'm1_pct': round(100.0 * m1, 4),
+        'm1_ci95_alt': round(float(m1_ci[0]), 4),
+        'm1_ci95_ust': round(float(m1_ci[1]), 4),
+        'm2_pct': round(100.0 * m2, 4),
+        'm2_ci95_alt': round(float(m2_ci[0]), 4),
+        'm2_ci95_ust': round(float(m2_ci[1]), 4),
+        'fark_puan': round(100.0 * diff_obs, 4),
+        'fark_ci95_alt': round(float(diff_ci[0]), 4),
+        'fark_ci95_ust': round(float(diff_ci[1]), 4),
+        'fark_ci95': f"[{round(float(diff_ci[0]), 4):+.4f}, {round(float(diff_ci[1]), 4):+.4f}]",
+        'oran': round(float(ratio_obs), 4),
+        'oran_ci95_alt': round(float(ratio_ci[0]), 4),
+        'oran_ci95_ust': round(float(ratio_ci[1]), 4),
+        'oran_ci95': f"[{round(float(ratio_ci[0]), 4):.4f}, {round(float(ratio_ci[1]), 4):.4f}]",
+        'fark_p_raw': round(p_raw_fark, 5),
+        'oran_p_raw': round(p_raw_oran, 5),
+    }
+
+def holm_duzeltme_515(p_arr):
+    p_arr = np.asarray(p_arr, dtype=np.float64)
+    m = len(p_arr)
+    ord_i = np.argsort(p_arr)
+    adj = np.empty(m, dtype=np.float64)
+    rmax = 0.0
+    for rnk, idx_i in enumerate(ord_i):
+        v = (m - rnk) * p_arr[idx_i]
+        rmax = max(rmax, v)
+        adj[idx_i] = min(1.0, rmax)
+    return adj
+
+def hipotez_tablosu_hesapla_515(df_ser, seri_adi):
+    mask_fri = (df_ser['haftanin_gunu'].values == 'Cuma')
+    mask_wkd = (df_ser['hafta_sonu'].values == 0)
+    specler = [
+        ('H1', 4, 'Cuma vs diğer günler', mask_fri, h1_test_edilebilir),
+        ('H2', 0, 'Hafta içi (Pzt-Cum) vs hafta sonu (Cmt-Paz)', mask_wkd, h2_test_edilebilir),
+    ]
+    rows = []
+    for h_ad, k_no, t_tanim, g_mask, t_ok in specler:
+        res = takvim_perm_bootstrap_515(df_ser[f'soft_k{k_no}'].values, g_mask, n_perm=20000, seed=RANDOM_STATE)
+        u_isim = str(uz_map_515.loc[k_no, 'uzlasilan_isim']) if pd.notna(uz_map_515.loc[k_no, 'uzlasilan_isim']) else ''
+        rows.append({
+            'hipotez': h_ad,
+            'seri': seri_adi,
+            'konu_no': k_no,
+            'uzlasilan_isim': u_isim,
+            'test_tanimi': t_tanim,
+            'test_edilebilir': bool(t_ok),
+            'n_hedef': res['n1'],
+            'n_karsi': res['n2'],
+            'hedef_ort_pct': res['m1_pct'],
+            'hedef_ci95': f"[{res['m1_ci95_alt']:.4f}, {res['m1_ci95_ust']:.4f}]",
+            'karsi_ort_pct': res['m2_pct'],
+            'karsi_ci95': f"[{res['m2_ci95_alt']:.4f}, {res['m2_ci95_ust']:.4f}]",
+            'fark_puan': res['fark_puan'],
+            'fark_ci95': res['fark_ci95'],
+            'oran': res['oran'],
+            'oran_ci95': res['oran_ci95'],
+            'fark_p_raw': res['fark_p_raw'],
+            'oran_p_raw': res['oran_p_raw'],
+        })
+    df_h = pd.DataFrame(rows)
+    df_h['fark_p_holm'] = np.round(holm_duzeltme_515(df_h['fark_p_raw'].values), 5)
+    df_h['oran_p_holm'] = np.round(holm_duzeltme_515(df_h['oran_p_raw'].values), 5)
+
+    def etiketle_h(r):
+        if not r['test_edilebilir']:
+            return 'güvenilmez'
+        if (r['fark_p_holm'] < 0.05) and (r['oran_p_holm'] < 0.05) and (r['fark_puan'] > 0):
+            return 'eşleşti'
+        if (r['fark_p_holm'] < 0.05) ^ (r['oran_p_holm'] < 0.05):
+            return 'tanıma duyarlı (fark/oran)'
+        return 'eşleşmedi'
+
+    df_h['etiket'] = df_h.apply(etiketle_h, axis=1)
+    return df_h
+
+df_hip_std = hipotez_tablosu_hesapla_515(es_515, 'birincil (saat_std)')
+df_hip_ham = hipotez_tablosu_hesapla_515(eh_515, 'duyarlılık (ham)')
+df_hip_all = pd.concat([df_hip_std, df_hip_ham], ignore_index=True)
+df_hip_all.to_csv(OUT_HIP_515, index=False)
+
+# 3) Negatif kontrol: diğer 18 konu x 2 test = 36 test (Holm 36 üzerinden ayrı)
+mask_fri_es = (es_515['haftanin_gunu'].values == 'Cuma')
+mask_wkd_es = (es_515['hafta_sonu'].values == 0)
+neg_rows = []
+for k_no in range(20):
+    if k_no in (0, 4):
+        continue
+    u_kat = str(uz_map_515.loc[k_no, 'uzlasilan_kategori'])
+    u_isim = str(uz_map_515.loc[k_no, 'uzlasilan_isim']) if pd.notna(uz_map_515.loc[k_no, 'uzlasilan_isim']) and str(uz_map_515.loc[k_no, 'uzlasilan_isim']).strip() else '(Bulgu değildir)'
+    kar_et = str(kar_map_515.loc[k_no, 'etiket'])
+    vals_k = es_515[f'soft_k{k_no}'].values
+    for t_ad, g_m in [('Cuma vs diğer', mask_fri_es), ('Hafta içi vs hafta sonu', mask_wkd_es)]:
+        res = takvim_perm_bootstrap_515(vals_k, g_m, n_perm=20000, seed=RANDOM_STATE)
+        neg_rows.append({
+            'konu_no': k_no,
+            'uzlasilan_kategori': u_kat,
+            'uzlasilan_isim': u_isim,
+            'kararlilik': kar_et,
+            'test_tanimi': t_ad,
+            'n_hedef': res['n1'],
+            'n_karsi': res['n2'],
+            'hedef_ort_pct': res['m1_pct'],
+            'karsi_ort_pct': res['m2_pct'],
+            'fark_puan': res['fark_puan'],
+            'fark_ci95': res['fark_ci95'],
+            'oran': res['oran'],
+            'oran_ci95': res['oran_ci95'],
+            'fark_p_raw': res['fark_p_raw'],
+            'oran_p_raw': res['oran_p_raw'],
+        })
+
+df_neg_515 = pd.DataFrame(neg_rows)
+df_neg_515['fark_p_holm_36'] = np.round(holm_duzeltme_515(df_neg_515['fark_p_raw'].values), 5)
+df_neg_515['oran_p_holm_36'] = np.round(holm_duzeltme_515(df_neg_515['oran_p_raw'].values), 5)
+df_neg_515['holm_gecti_fark'] = df_neg_515['fark_p_holm_36'] < 0.05
+df_neg_515['holm_gecti_oran'] = df_neg_515['oran_p_holm_36'] < 0.05
+df_neg_515['yon_pozitif'] = df_neg_515['fark_puan'] > 0
+df_neg_515 = df_neg_515.sort_values(['fark_p_raw', 'konu_no']).reset_index(drop=True)
+df_neg_515.to_csv(OUT_NEG_515, index=False)
+
+# 4) Destek: followfriday token payı (tüm 48 gün ve 25 uygun gün)
+if 'df_prep' in globals() and 'has_followfriday' in df_prep.columns:
+    df_ff_src = df_prep[['day_str', 'has_followfriday']].rename(columns={'day_str': 'tarih'})
+else:
+    df_ff_src = pd.read_csv(os.path.join(PROC_DIR, 'prep_all_200k.csv'), usecols=['dt', 'text_clean_base'], keep_default_na=False)
+    df_ff_src['tarih'] = pd.to_datetime(df_ff_src['dt']).dt.strftime('%Y-%m-%d')
+    df_ff_src['has_followfriday'] = df_ff_src['text_clean_base'].astype(str).str.lower().map(lambda s: int('followfriday' in set(re.findall(r'[a-z]+', s))))
+    df_ff_src = df_ff_src[['tarih', 'has_followfriday']]
+
+ff_day_515 = df_ff_src.groupby('tarih').agg(toplam_tweet=('has_followfriday', 'size'), ff_tweet=('has_followfriday', 'sum')).reset_index()
+ff_day_515 = ff_day_515.merge(m_std_515[['tarih', 'haftanin_gunu', 'uygun_gun']], on='tarih')
+ff_day_515['ff_pay_pct'] = 100.0 * ff_day_515['ff_tweet'] / ff_day_515['toplam_tweet']
+
+ff_rows_515 = []
+for kaps, df_k in [('Tüm aktif günler (48 gün; 5.8 pozitif kontrol)', ff_day_515), ('Uygun günler (25 gün; Kural 5)', ff_day_515[ff_day_515['uygun_gun'] == 1])]:
+    c_mask = (df_k['haftanin_gunu'] == 'Cuma')
+    p_cuma = 100.0 * df_k.loc[c_mask, 'ff_tweet'].sum() / df_k.loc[c_mask, 'toplam_tweet'].sum()
+    p_dig = 100.0 * df_k.loc[~c_mask, 'ff_tweet'].sum() / df_k.loc[~c_mask, 'toplam_tweet'].sum()
+    g_cuma = float(df_k.loc[c_mask, 'ff_pay_pct'].mean())
+    g_dig = float(df_k.loc[~c_mask, 'ff_pay_pct'].mean())
+    for grp_ad, sub_g, oran_t, oran_g in [
+        ('Cuma', df_k[c_mask], p_cuma / p_dig, g_cuma / g_dig),
+        ('Diğer günler', df_k[~c_mask], 1.0, 1.0),
+    ]:
+        tot_tw = int(sub_g['toplam_tweet'].sum())
+        ff_tw = int(sub_g['ff_tweet'].sum())
+        ff_rows_515.append({
+            'kapsam': kaps,
+            'grup': grp_ad,
+            'gun_sayisi': len(sub_g),
+            'toplam_tweet': tot_tw,
+            'ff_tweet': ff_tw,
+            'toplu_pay_pct': round(100.0 * ff_tw / tot_tw, 4),
+            'gunluk_ort_pct': round(float(sub_g['ff_pay_pct'].mean()), 4),
+            'cuma_diger_oran_toplu': round(oran_t, 2),
+            'cuma_diger_oran_gunort': round(oran_g, 2),
+        })
+    for d_ad in dow_order_515:
+        sub_d = df_k[df_k['haftanin_gunu'] == d_ad]
+        tot_tw = int(sub_d['toplam_tweet'].sum())
+        ff_tw = int(sub_d['ff_tweet'].sum())
+        ff_rows_515.append({
+            'kapsam': kaps + ' · Haftanın günü',
+            'grup': d_ad,
+            'gun_sayisi': len(sub_d),
+            'toplam_tweet': tot_tw,
+            'ff_tweet': ff_tw,
+            'toplu_pay_pct': round(100.0 * ff_tw / tot_tw, 4),
+            'gunluk_ort_pct': round(float(sub_d['ff_pay_pct'].mean()), 4),
+            'cuma_diger_oran_toplu': np.nan,
+            'cuma_diger_oran_gunort': np.nan,
+        })
+df_ff_515 = pd.DataFrame(ff_rows_515)
+df_ff_515.to_csv(OUT_FF_515, index=False)
+
+# 5) Yazdırma: tüm tablolar (yorum yok)
+print('=== 5.15a. UYGUN GÜN SAYILARI VE TEST EDİLEBİLİRLİK (KURAL 5 & 6) ===')
+print(df_uygun_ozet.to_string(index=False))
+
+print('\\n=== 5.15b. H1 & H2 TEST SONUÇLARI (BİRİNCİL: saat_std | DUYARLILIK: ham | B = 20.000) ===')
+cols_hip_show = ['hipotez', 'seri', 'konu_no', 'n_hedef', 'n_karsi', 'test_edilebilir',
+                 'hedef_ort_pct', 'karsi_ort_pct', 'fark_puan', 'fark_ci95', 'oran', 'oran_ci95',
+                 'fark_p_raw', 'fark_p_holm', 'oran_p_raw', 'oran_p_holm', 'etiket']
+print(df_hip_all[cols_hip_show].to_string(index=False))
+
+print('\\n=== 5.15c. NEGATİF KONTROL ÖZETİ VE H1/H2 KONUMU (18 KONU x 2 TEST = 36 TEST, HOLM 36 ÜZERİNDEN) ===')
+n_pass_fark = int(df_neg_515['holm_gecti_fark'].sum())
+n_pass_oran = int(df_neg_515['holm_gecti_oran'].sum())
+n_pass_pos = int((df_neg_515['holm_gecti_fark'] & df_neg_515['yon_pozitif']).sum())
+print(f'Holm (36 test) p < 0.05 geçen: fark={n_pass_fark}/36 | oran={n_pass_oran}/36 | pozitif yön (fark > 0)={n_pass_pos}/36')
+for h_row in df_hip_std.itertuples():
+    n_kucuk_f = int((df_neg_515['fark_puan'] >= h_row.fark_puan).sum())
+    n_buyuk_o = int((df_neg_515['oran'] >= h_row.oran).sum())
+    n_kucuk_pf = int((df_neg_515['fark_p_raw'] <= h_row.fark_p_raw).sum())
+    n_kucuk_po = int((df_neg_515['oran_p_raw'] <= h_row.oran_p_raw).sum())
+    print(f"{h_row.hipotez} (Konu {h_row.konu_no}, {h_row.test_tanimi}): "
+          f"fark={h_row.fark_puan:+.4f} puan (>= {36 - n_kucuk_f}/36 negatif kontrol), "
+          f"oran={h_row.oran:.4f}x (>= {36 - n_buyuk_o}/36 negatif kontrol), "
+          f"fark_p_raw={h_row.fark_p_raw:.5f} (<= {36 - n_kucuk_pf}/36 negatif kontrol; sırada {n_kucuk_pf + 1}/37), "
+          f"oran_p_raw={h_row.oran_p_raw:.5f} (sırada {n_kucuk_po + 1}/37)")
+
+cols_neg_show = ['konu_no', 'uzlasilan_isim', 'kararlilik', 'test_tanimi', 'hedef_ort_pct', 'karsi_ort_pct',
+                 'fark_puan', 'fark_ci95', 'oran', 'oran_ci95', 'fark_p_raw', 'fark_p_holm_36', 'oran_p_raw', 'oran_p_holm_36', 'holm_gecti_fark']
+print(df_neg_515[cols_neg_show].to_string(index=False))
+
+print('\\n=== 5.15d. DESTEK: "followfriday" TOKEN PAYI (CUMA VS DİĞER GÜNLER, PDT) ===')
+print(df_ff_515[~df_ff_515['kapsam'].str.contains('Haftanın günü')].to_string(index=False))
+print('\\nHaftanın gününe göre "followfriday" payı (48 gün ve 25 uygun gün):')
+print(df_ff_515[df_ff_515['kapsam'].str.contains('Haftanın günü')].drop(columns=['cuma_diger_oran_toplu', 'cuma_diger_oran_gunort']).to_string(index=False))
+
+# 6) Görsel: iki konu için haftanın günlerine göre ortalama günlük pay (hata çubuklarıyla, uygun ve uygun olmayan ayrı)
+def weekday_boot_ci_515(vals, n_boot=20000, seed=RANDOM_STATE):
+    arr = np.asarray(vals, dtype=np.float64)
+    if len(arr) == 0:
+        return np.nan, np.nan, np.nan
+    m = float(arr.mean())
+    if len(arr) == 1:
+        return m, m, m
+    rng = np.random.RandomState(seed)
+    idx = rng.randint(0, len(arr), size=(n_boot, len(arr)))
+    b_m = arr[idx].mean(axis=1)
+    lo, hi = np.percentile(b_m, [2.5, 97.5])
+    return m, float(lo), float(hi)
+
+fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.4), sharey=False)
+paneller = [
+    (axes[0], 4, 'Konu 4 · Takip ve teşekkür etkileşimi\\n(H1: Cuma vs diğer günler)', lambda d: d == 'Cuma', 'Cuma (H1 hedef)', 'Diğer günler'),
+    (axes[1], 0, 'Konu 0 · İş ve çalışma yorgunluğu\\n(H2: Hafta içi Pzt-Cum vs hafta sonu)', lambda d: d in {'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'}, 'Hafta içi (H2 hedef)', 'Hafta sonu'),
+]
+
+x_pos = np.arange(len(dow_order_515))
+rng_jit = np.random.RandomState(RANDOM_STATE)
+
+for ax, k_no, baslik, hedef_fn, lbl_hedef, lbl_karsi in paneller:
+    col_k = f'soft_k{k_no}'
+    means, err_lo, err_hi, bar_cols, x_lbls = [], [], [], [], []
+    for d_ad in dow_order_515:
+        v_elig = 100.0 * es_515.loc[es_515['haftanin_gunu'] == d_ad, col_k].values
+        m_v, lo_v, hi_v = weekday_boot_ci_515(v_elig, n_boot=20000, seed=RANDOM_STATE + k_no)
+        means.append(m_v)
+        err_lo.append(max(0.0, m_v - lo_v))
+        err_hi.append(max(0.0, hi_v - m_v))
+        bar_cols.append('#2ca02c' if (k_no == 4 and hedef_fn(d_ad)) else ('#1f77b4' if (k_no == 0 and hedef_fn(d_ad)) else '#9ecae1'))
+        x_lbls.append(f"{dow_short_515[d_ad]}\\n(n={len(v_elig)})")
+
+    ax.bar(x_pos, means, width=0.58, color=bar_cols, alpha=0.55, edgecolor='#333333', linewidth=0.8, zorder=2)
+    ax.errorbar(x_pos, means, yerr=[err_lo, err_hi], fmt='none', ecolor='#222222', elinewidth=1.4, capsize=4, zorder=3, label='Uygun gün ort. (%95 bootstrap GA)')
+
+    # Uygun gün tekil noktalar
+    hedef_plotted, karsi_plotted = False, False
+    blok_plotted, kismi_plotted = False, False
+    for xi, d_ad in enumerate(dow_order_515):
+        v_el = 100.0 * es_515.loc[es_515['haftanin_gunu'] == d_ad, col_k].values
+        if len(v_el) > 0:
+            jit = rng_jit.uniform(-0.14, 0.14, size=len(v_el))
+            is_h = hedef_fn(d_ad)
+            c_pt = '#1b7837' if (k_no == 4 and is_h) else ('#08519c' if (k_no == 0 and is_h) else '#4a6b82')
+            lbl = (f'Uygun gün: {lbl_hedef}' if (is_h and not hedef_plotted) else (f'Uygun gün: {lbl_karsi}' if (not is_h and not karsi_plotted) else None))
+            if is_h:
+                hedef_plotted = True
+            else:
+                karsi_plotted = True
+            ax.scatter(xi + jit, v_el, color=c_pt, edgecolor='white', linewidth=0.7, s=42, zorder=4, label=lbl)
+
+        # Uygun olmayan 17-25 Haz bloğu (>=6 saat, saat_std)
+        sub_blok = m_std_515[(m_std_515['haftanin_gunu'] == d_ad) & (m_std_515['uygun_gun'] == 0) & (m_std_515['blok_17_25_bayragi'] == 1) & (m_std_515[col_k].notna())]
+        if len(sub_blok) > 0:
+            v_blk = 100.0 * sub_blok[col_k].values
+            jit_b = rng_jit.uniform(-0.16, 0.16, size=len(v_blk))
+            ax.scatter(xi + jit_b, v_blk, marker='X', color='#d62728', s=52, zorder=5, label='Uygun değil: 17-25 Haz bloğu (saat-std)' if not blok_plotted else None)
+            blok_plotted = True
+
+        # Uygun olmayan <6 saat kısmi günler (saat_std=NaN, ham seri referansı)
+        sub_lt6 = m_ham_515[(m_ham_515['haftanin_gunu'] == d_ad) & (m_ham_515['uygun_gun'] == 0) & (m_ham_515['aktif_saat_sayisi'] < 6)]
+        if len(sub_lt6) > 0:
+            v_lt6 = 100.0 * sub_lt6[col_k].values
+            jit_l = rng_jit.uniform(-0.16, 0.16, size=len(v_lt6))
+            ax.scatter(xi + jit_l, v_lt6, marker='^', facecolors='none', edgecolors='#666666', linewidth=1.1, s=44, zorder=4, label='Uygun değil: <6 saat (ham seri, std=NaN)' if not kismi_plotted else None)
+            kismi_plotted = True
+
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(x_lbls, fontsize=9)
+    ax.set_ylabel('Günlük yumuşak konu payı (%, topic_id != -1)')
+    ax.set_title(baslik, fontsize=10.5)
+    all_y = list(means) + list(100.0 * m_ham_515[col_k].dropna().values) + list(100.0 * m_std_515[col_k].dropna().values)
+    ax.set_ylim(0, max(all_y) * 1.18)
+    ax.legend(loc='lower left', fontsize=7.6, framealpha=0.9)
+
+fig.suptitle('5.15 Takvim Örüntüsü Ek Analizi · Haftanın Gününe Göre Ortalama Pay (%95 Bootstrap GA) ve Uygun/Uygun Olmayan Günler', fontsize=11.5, y=1.01)
+plt.tight_layout()
+plt.savefig(OUT_PNG_515, dpi=150, bbox_inches='tight')
+plt.show()
+"""
+)
+
 # ==============================================================================
 # STEP 4: OLAP STAR SCHEMA, POWER BI & ANOMALY INPUTS
 # ==============================================================================

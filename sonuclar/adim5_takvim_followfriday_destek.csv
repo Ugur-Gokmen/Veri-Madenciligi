@@ -1,0 +1,19 @@
+kapsam,grup,gun_sayisi,toplam_tweet,ff_tweet,toplu_pay_pct,gunluk_ort_pct,cuma_diger_oran_toplu,cuma_diger_oran_gunort
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol),Cuma,6,27442,183,0.6669,0.6415,15.71,14.65
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol),Diğer günler,42,186054,79,0.0425,0.0438,1.0,1.0
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Pazartesi,9,35904,11,0.0306,0.0245,,
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Salı,6,29937,7,0.0234,0.0234,,
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Çarşamba,5,18794,3,0.016,0.0166,,
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Perşembe,6,26455,20,0.0756,0.1056,,
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Cuma,6,27442,183,0.6669,0.6415,,
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Cumartesi,8,35049,24,0.0685,0.0602,,
+Tüm aktif günler (48 gün; 5.8 pozitif kontrol) · Haftanın günü,Pazar,8,39915,14,0.0351,0.0351,,
+Uygun günler (25 gün; Kural 5),Cuma,3,14962,144,0.9624,0.9627,18.53,18.53
+Uygun günler (25 gün; Kural 5),Diğer günler,22,109729,57,0.0519,0.052,1.0,1.0
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Pazartesi,5,24939,11,0.0441,0.0441,,
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Salı,3,14962,5,0.0334,0.0334,,
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Çarşamba,1,4982,1,0.0201,0.0201,,
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Perşembe,2,9982,4,0.0401,0.0401,,
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Cuma,3,14962,144,0.9624,0.9627,,
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Cumartesi,5,24929,23,0.0923,0.0923,,
+Uygun günler (25 gün; Kural 5) · Haftanın günü,Pazar,6,29935,13,0.0434,0.0434,,
