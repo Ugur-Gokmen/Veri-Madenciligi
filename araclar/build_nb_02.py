@@ -2355,6 +2355,220 @@ md("""
 9. Raporlama: sonuç olumsuz olsa da yazılır; k=20 sonuçları silinmez, yanına konur.
 """)
 
+md("""
+---
+## 5.14 k=50 ek analizi (önceden kaydedilmemiş; ön kayıt yukarıda; k=20 sonuçları değişmedi)
+Yukarıdaki ön kayıt kuralları değiştirilmeden `NMF(n_components=50, init='nndsvda', max_iter=300, random_state=42)` (`topic_50k` eğitim bölümü, `STOP_TWITTER`, `2.980` terim) çalıştırılmış ve `213.496` temiz tweet'e yalnızca `.transform(...)` uygulanmıştır (`k=20` sonuçları korunur). Kuralı geçen konular için yerel isimlendirme şablonu `yerel_kullanim/isimlendirme_NMF_k50_gecenler.csv` dosyasına yazılmıştır (defterde tweet metni gösterilmez).
+""")
+
+code(
+    "k=50 ek analizi sonuç tablolarını (zenginleştirme ilk 3 konu, kuralı geçen konular için 3x%80 kararlılık, kesinlik, 5.6 B=20.000 zaman kriteri, duygu karışımı, saat kapsamı ve saat-ağırlıklı oran) sonuclar/ önbelleğinden veya model çalıştırarak gösterir (tweet metni gösterilmez).",
+    """
+K50_ZENG_CSV = os.path.join(OUT_DIR, 'adim5_k50_icerik_temelli_zenginlesme.csv')
+K50_KAR_CSV = os.path.join(OUT_DIR, 'adim5_k50_gecen_konular_kararlilik.csv')
+K50_KES_CSV = os.path.join(OUT_DIR, 'adim5_k50_gecen_konular_kesinlik.csv')
+K50_ZAM_CSV = os.path.join(OUT_DIR, 'adim5_k50_zaman_eslestirme.csv')
+K50_DUY_CSV = os.path.join(OUT_DIR, 'adim5_k50_duygu_kontrol.csv')
+K50_SAAT_CSV = os.path.join(OUT_DIR, 'adim5_k50_saat_agirlikli.csv')
+
+k50_files = [K50_ZENG_CSV, K50_KAR_CSV, K50_KES_CSV, K50_ZAM_CSV, K50_DUY_CSV, K50_SAAT_CSV]
+if (not RUN_FULL_GRID) and all(os.path.exists(p) for p in k50_files):
+    df_z50 = pd.read_csv(K50_ZENG_CSV)
+    df_kar50 = pd.read_csv(K50_KAR_CSV)
+    df_kes50 = pd.read_csv(K50_KES_CSV)
+    df_zam50 = pd.read_csv(K50_ZAM_CSV)
+    df_duy50 = pd.read_csv(K50_DUY_CSV)
+    df_saat50 = pd.read_csv(K50_SAAT_CSV)
+else:
+    nmf_k50 = NMF(n_components=50, init='nndsvda', max_iter=300, random_state=RANDOM_STATE).fit(X_tr_tw_tf)
+    W_50 = nmf_k50.transform(X_213k_tf)
+    rs_50 = W_50.sum(axis=1)
+    val_50 = rs_50 > 0
+    W_50n = np.zeros_like(W_50, dtype=np.float64)
+    W_50n[val_50] = W_50[val_50] / rs_50[val_50, None]
+    tid_50 = np.where(val_50, np.argmax(W_50, axis=1), -1)
+    base_50 = {ti: float((tid_50[val_50] == ti).mean()) for ti in range(50)}
+    top15_50 = [', '.join(vocab_tw[np.argsort(c)[::-1][:15]]) for c in nmf_k50.components_]
+
+    z50_rows, pass_pairs_50 = [], []
+    for o_ad, cfg in OLAY_TERIMLERI.items():
+        m_t = df_prep[f'ind_{o_ad}'].values == 1
+        m_ev = val_50 & m_t
+        cand = []
+        for ti in range(50):
+            arg_ev = float((tid_50[m_ev] == ti).mean())
+            soft_ev = float(W_50n[m_ev, ti].mean())
+            b_arg = base_50[ti]
+            zg = (arg_ev / b_arg) if b_arg > 0 else 0.0
+            gc = (arg_ev * 100.0 >= 20.0) and (zg >= 3.0)
+            cand.append((arg_ev, soft_ev, ti, b_arg, zg, gc))
+        cand.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        any_p = any(x[5] for x in cand)
+        for _, _, ti, _, _, gc in cand:
+            if gc:
+                pass_pairs_50.append((o_ad, ti))
+        for r_i, (arg_ev, soft_ev, ti, b_arg, zg, gc) in enumerate(cand[:3], start=1):
+            ilk3 = ', '.join(vocab_tw[np.argsort(nmf_k50.components_[ti])[::-1][:3]])
+            z50_rows.append({
+                'model': 'NMF_k50', 'k': 50, 'olay': o_ad,
+                'terimli_tweet_toplam': int(m_t.sum()), 'terimli_tweet_atanmis': int(m_ev.sum()),
+                'sira': r_i, 'konu_no': ti, 'ilk3_kelime': ilk3,
+                'yumusak_pay_pct': round(100.0 * soft_ev, 2),
+                'argmax_pay_pct': round(100.0 * arg_ev, 2),
+                'taban_argmax_pct': round(100.0 * b_arg, 2),
+                'zenginlesme_oran': round(zg, 2),
+                'kural_saglandi': bool(gc),
+                'kural_sonucu': 'içerik temelli beklenen konu' if gc else ('konu düzeyinde eşleşme yok' if not any_p else 'eşik altı'),
+                'olay_kural_ozeti': 'içerik temelli beklenen konu var' if any_p else 'konu düzeyinde eşleşme yok',
+            })
+    df_z50 = pd.DataFrame(z50_rows)
+    df_z50.to_csv(K50_ZENG_CSV, index=False)
+
+    pass_topics_50 = sorted(set(ti for _, ti in pass_pairs_50))
+    rng_s50 = np.random.RandomState(RANDOM_STATE)
+    n_tr_k = X_tr_tw_tf.shape[0]
+    sub_idx_50 = [rng_s50.choice(n_tr_k, size=int(round(0.80 * n_tr_k)), replace=False) for _ in range(3)]
+    ref_sets_50 = [set(vocab_tw[np.argsort(c)[::-1][:15]]) for c in nmf_k50.components_]
+    pts_50 = np.zeros((50, 3))
+    for s_i, idx_s in enumerate(sub_idx_50):
+        sm = NMF(n_components=50, init='nndsvda', max_iter=300, random_state=RANDOM_STATE).fit(X_tr_tw_tf[idx_s])
+        ss = [set(vocab_tw[np.argsort(c)[::-1][:15]]) for c in sm.components_]
+        ri, ci = linear_sum_assignment(-jaccard_matrix(ref_sets_50, ss))
+        for r, c in zip(ri, ci):
+            pts_50[r, s_i] = jaccard_matrix(ref_sets_50, ss)[r, c]
+    df_kar50 = pd.DataFrame([{
+        'k': 50, 'konu_no': ti,
+        'j_alt1': round(float(pts_50[ti, 0]), 4),
+        'j_alt2': round(float(pts_50[ti, 1]), 4),
+        'j_alt3': round(float(pts_50[ti, 2]), 4),
+        'ort_jaccard': round(float(pts_50[ti].mean()), 4),
+        'etiket': 'kararlı (>=0.5)' if pts_50[ti].mean() >= 0.50 else 'kararsız',
+        'ust_15_kelime': top15_50[ti],
+    } for ti in pass_topics_50])
+    df_kar50.to_csv(K50_KAR_CSV, index=False)
+    kar50_m = df_kar50.set_index('konu_no')
+
+    df_kes50 = pd.DataFrame([{
+        'olay': o_ad, 'konu_no': ti, 'kararlilik': kar50_m.loc[ti, 'etiket'],
+        'argmax_tweet_sayisi': int((tid_50 == ti).sum()),
+        'olay_terimli_tweet': int(((tid_50 == ti) & (df_prep[f'ind_{o_ad}'].values == 1)).sum()),
+        'kesinlik_pct': round(100.0 * ((tid_50 == ti) & (df_prep[f'ind_{o_ad}'].values == 1)).sum() / max(1, int((tid_50 == ti).sum())), 2),
+    } for o_ad, ti in pass_pairs_50])
+    df_kes50.to_csv(K50_KES_CSV, index=False)
+
+    df_at50 = df_prep[val_50].copy().reset_index(drop=True)
+    W_at50, am_at50 = W_50n[val_50], tid_50[val_50]
+    gun_ind50 = {g: np.where(df_at50['day_str'].values == g)[0] for g in gun_sirali}
+    sg50 = soft_gun_df[['day_str', 'day_dt', 'kucuk_gun_lt1000']].copy()
+    for ti in pass_topics_50:
+        sg50[f'soft_k{ti}'] = [float(W_at50[gun_ind50[g], ti].mean()) for g in gun_sirali]
+        sg50[f'argmax_k{ti}'] = [float((am_at50[gun_ind50[g]] == ti).mean()) for g in gun_sirali]
+
+    zam50_rows, duy50_rows, saat50_rows = [], [], []
+    for o_ad, ti in pass_pairs_50:
+        cfg = OLAY_TERIMLERI[o_ad]
+        for g_str in cfg['gunler']:
+            km = komsu_mask_al(g_str, cfg['sadece_17_25'])
+            kd = sg50.loc[km, 'day_str'].tolist()
+            io = gun_ind50[g_str]
+            rs = cift_bootstrap_testi(W_at50[io, ti], sg50.loc[km, f'soft_k{ti}'].values, n_boot=20000, seed=RANDOM_STATE)
+            ra = cift_bootstrap_testi((am_at50[io] == ti).astype(float), sg50.loc[km, f'argmax_k{ti}'].values, n_boot=20000, seed=RANDOM_STATE)
+            et = 'güvenilmez (<5 komşu)' if len(kd) < 5 else ('eşleşti (yumuşak + argmax)' if (rs['ci_ok'] and ra['ci_ok']) else ('tanıma duyarlı' if (rs['ci_ok'] or ra['ci_ok']) else 'eşleşmedi'))
+            zam50_rows.append({
+                'rol': 'önceden kaydedilmemiş, ek analiz (k=50)', 'olay': o_ad, 'test_gunu': g_str, 'konu': f'Konu {ti}',
+                'kararlilik': kar50_m.loc[ti, 'etiket'], 'ort_jaccard': kar50_m.loc[ti, 'ort_jaccard'],
+                'atanmis_gun_tweet': len(io), 'n_komsu': len(kd), 'n_boot': 20000,
+                'yumusak_olay_pct': rs['olay_pay_pct'], 'yumusak_ci95': f"[{rs['olay_ci95_alt']}, {rs['olay_ci95_ust']}]",
+                'yumusak_komsu_pct': rs['komsu_ort_pct'], 'yumusak_komsu_ust': rs['komsu_ci95_ust'],
+                'yumusak_oran': rs['oran'], 'yumusak_ci_ok': rs['ci_ok'], 'yumusak_p_raw': rs['p_raw'],
+                'argmax_olay_pct': ra['olay_pay_pct'], 'argmax_ci95': f"[{ra['olay_ci95_alt']}, {ra['olay_ci95_ust']}]",
+                'argmax_komsu_pct': ra['komsu_ort_pct'], 'argmax_komsu_ust': ra['komsu_ci95_ust'],
+                'argmax_oran': ra['oran'], 'argmax_ci_ok': ra['ci_ok'], 'argmax_p_raw': ra['p_raw'],
+                'sonuc_etiket': et, 'uyari': '%100 olumsuz blok' if cfg['sadece_17_25'] else '-',
+            })
+            for yv, yad in [(1, 'Olumlu (y=1)'), (0, 'Olumsuz (y=0)')]:
+                ioy = io[df_at50.loc[io, 'y'].values == yv]
+                if len(ioy) == 0:
+                    continue
+                soy, aoy = float(W_at50[ioy, ti].mean()), float((am_at50[ioy] == ti).mean())
+                sky, aky = [], []
+                for kg in kd:
+                    ik = gun_ind50[kg]
+                    iky = ik[df_at50.loc[ik, 'y'].values == yv]
+                    if len(iky) > 0:
+                        sky.append(float(W_at50[iky, ti].mean()))
+                        aky.append(float((am_at50[iky] == ti).mean()))
+                kso, kao = float(np.mean(sky)), float(np.mean(aky))
+                duy50_rows.append({
+                    'olay': o_ad, 'test_gunu': g_str, 'konu': f'Konu {ti}', 'duygu': yad, 'olay_tweet': len(ioy),
+                    'yumusak_olay_pct': round(100*soy, 2), 'yumusak_komsu_pct': round(100*kso, 2), 'yumusak_oran': round(soy/kso, 2),
+                    'argmax_olay_pct': round(100*aoy, 2), 'argmax_komsu_pct': round(100*kao, 2), 'argmax_oran': round(aoy/kao, 2),
+                })
+            sub_o = df_at50.iloc[io]
+            sub_k = df_at50[df_at50['day_str'].isin(kd)]
+            q_h = sub_k['saat'].value_counts().reindex(range(24), fill_value=0).values.astype(float)
+            q_h /= q_h.sum()
+            os0, oa0 = float(W_at50[io, ti].mean()), float((am_at50[io] == ti).mean())
+            ks0, ka0 = float(sg50.loc[km, f'soft_k{ti}'].mean()), float(sg50.loc[km, f'argmax_k{ti}'].mean())
+            ws, rws, rwa = 0.0, 0.0, 0.0
+            for h in range(24):
+                hm = (sub_o['saat'].values == h)
+                if hm.sum() > 0 and q_h[h] > 0:
+                    ws += q_h[h]
+                    rws += q_h[h] * float(W_at50[io[hm], ti].mean())
+                    rwa += q_h[h] * float((am_at50[io[hm]] == ti).mean())
+            saat50_rows.append({
+                'olay': o_ad, 'test_gunu': g_str, 'konu': f'Konu {ti}',
+                'aktif_saat_sayisi': int(df_prep.loc[df_prep['day_str'] == g_str, 'saat'].nunique()),
+                'kismi_gun_le12': int(df_prep.loc[df_prep['day_str'] == g_str, 'saat'].nunique() <= 12),
+                'kapsanan_komsu_saat_pct': round(100 * ws, 2),
+                'orijinal_yumusak_pct': round(100 * os0, 3), 'saat_ag_yumusak_pct': round(100 * rws / ws, 3),
+                'orijinal_yumusak_oran': round(os0 / ks0, 2), 'saat_ag_yumusak_oran': round((rws / ws) / ks0, 2),
+                'orijinal_argmax_pct': round(100 * oa0, 3), 'saat_ag_argmax_pct': round(100 * rwa / ws, 3),
+                'orijinal_argmax_oran': round(oa0 / ka0, 2), 'saat_ag_argmax_oran': round((rwa / ws) / ka0, 2),
+            })
+    df_zam50, df_duy50, df_saat50 = pd.DataFrame(zam50_rows), pd.DataFrame(duy50_rows), pd.DataFrame(saat50_rows)
+    df_zam50.to_csv(K50_ZAM_CSV, index=False)
+    df_duy50.to_csv(K50_DUY_CSV, index=False)
+    df_saat50.to_csv(K50_SAAT_CSV, index=False)
+
+cols_z50 = ['olay', 'terimli_tweet_atanmis', 'sira', 'konu_no', 'ilk3_kelime', 'yumusak_pay_pct', 'argmax_pay_pct', 'taban_argmax_pct', 'zenginlesme_oran', 'kural_sonucu']
+print('=== 5.14a. NMF k=50 İÇERİK TEMELLİ ZENGİNLEŞTİRME (İlk 3 Konu) ===')
+print(df_z50[cols_z50].to_string(index=False))
+
+print('\\n=== 5.14b. KURALI GEÇEN KONULAR: 3x%80 KARARLILIK ===')
+print(df_kar50.to_string(index=False))
+
+print('\\n=== 5.14c. KURALI GEÇEN KONULAR: OLAY TERİMİ KESİNLİĞİ (Argmax Tweetlerinde) ===')
+print(df_kes50.to_string(index=False))
+
+print('\\n=== 5.14d. 5.6 ZAMAN KRİTERİ (B = 20.000, Yumuşak + Argmax) ===')
+print(df_zam50[['olay', 'test_gunu', 'konu', 'kararlilik', 'n_komsu', 'yumusak_olay_pct', 'yumusak_komsu_pct', 'yumusak_oran', 'yumusak_ci_ok', 'yumusak_p_raw', 'argmax_olay_pct', 'argmax_komsu_pct', 'argmax_oran', 'argmax_ci_ok', 'argmax_p_raw', 'sonuc_etiket', 'uyari']].to_string(index=False))
+
+print('\\n=== 5.14e. DUYGU KARIŞIMI KONTROLÜ ===')
+print(df_duy50.to_string(index=False))
+
+print('\\n=== 5.14f. SAAT KAPSAMI VE SAAT-AĞIRLIKLI ORAN ===')
+print(df_saat50.to_string(index=False))
+"""
+)
+
+md("""
+---
+## 5.15 Takvim örüntüsü ek analizi: ÖN KAYIT *(Tarih: 2026-12-06)*
+
+1. Motivasyon: konu düzeyinde olaya özgül eşleşme bulunamadı (k=20 ve k=50). Haftalık takvim örüntüleri, isimlendirilmiş ve kararlı iki konu için ek analizdir. Bunun yönerge şartı ("en az iki konunun takvimdeki bir olayla eşleştirilmesi") için sayılıp sayılmayacağı hocanın cevabına bağlıdır; cevap gelene kadar "takvim örüntüsü ek analizi" diye adlandırılır. Sonuç olumsuz olsa da raporlanır; önceden kaydedilmemiş yöntem eki değil, bu kayıtla önceden tanımlanmış analizdir.
+2. Kapsam: YALNIZCA k=20 NMF modelinin iki konusu ve iki hipotez. Başka konu, başka k, başka gün gruplaması denenmeyecek ve bu kurallar değiştirilmeyecek.
+3. H1: Konu 4 ("Takip ve teşekkür etkileşimi", üst kelimelerinde followfriday var) günlük yumuşak payı Cuma günlerinde diğer günlerden yüksektir.
+4. H2: Konu 0 ("İş ve çalışma yorgunluğu", üst kelimelerinde work ve monday var) günlük yumuşak payı hafta içi günlerde (Pzt-Cum) hafta sonundan (Cmt-Paz) yüksektir.
+5. Seri: günlük yumuşak konu payı (topic_id != -1 paydasıyla), saat-standardizasyonlu seri (gunluk_konu_serisi_saat_std.csv) birincil. Uygun gün: aktif_saat_sayisi >= 6 VE 17-25 Haziran bloğu dışında VE >= 1.000 tweet'li gün. Ham seri (standardizasyonsuz, yalnızca bu uygunluk koşullarıyla) duyarlılık olarak verilir.
+6. Test: günlük pay farkının (grup ortalamaları farkı, puan) ve oranının (grup ortalamaları oranı) gün etiketleri üzerinde permütasyon testi (B = 20.000, çift yönlü), bootstrap %95 GA (gün bazında). İki hipotez için Holm düzeltmesi. Test edilebilirlik: uygun günler içinde H1 için en az 3 Cuma ve 10 diğer gün, H2 için en az 5 hafta sonu günü ve 10 hafta içi gün yoksa o hipotez "güvenilmez" etiketlenir.
+7. "Eşleşti" tanımı: Holm p < 0,05 VE fark yönü hipotezle aynı. Oran ve GA her durumda raporlanır; pratik anlamlılık yorumu bizdedir.
+8. Negatif kontrol (keşif, önceden kaydedilmiş): diğer 18 konu için aynı iki test (Cuma vs diğer; hafta içi vs hafta sonu), Holm düzeltmesi 36 test üzerinden ayrı; kaçının geçtiği ve H1/H2'nin bu dağılımda nerede durduğu raporlanır.
+9. Destek: konu 4 için "followfriday" token payının Cuma/diğer gün tablosu (önceki pozitif kontrol) tekrar verilir.
+10. Raporlama: ne olursa olsun yazılır; k=20 ve k=50 sonuçları değişmez.
+""")
+
 # ==============================================================================
 # STEP 4: OLAP STAR SCHEMA, POWER BI & ANOMALY INPUTS
 # ==============================================================================

@@ -1,0 +1,4 @@
+olay,konu_no,kararlilik,argmax_tweet_sayisi,olay_terimli_tweet,kesinlik_pct
+Anneler Günü,3,kararlı (>=0.5),7505,804,10.71
+Babalar Günü,3,kararlı (>=0.5),7505,341,4.54
+NBA Finalleri,48,kararsız,8463,69,0.82

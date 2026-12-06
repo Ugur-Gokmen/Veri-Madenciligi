@@ -1,0 +1,3 @@
+k,konu_no,j_alt1,j_alt2,j_alt3,ort_jaccard,etiket,ust_15_kelime
+50,3,1.0,0.7647,0.875,0.8799,kararlı (>=0.5),"day, mother, beautiful, mothers, fathers, lovely, rainy, sunny, father, busy, mom, enjoy, wonderful, spending, moms"
+50,48,0.5,0.3636,0.5789,0.4809,kararsız,"watch, movie, game, show, video, tell, able, lost, wants, missed, movies, tv, house, rest, transformers"

@@ -1,0 +1,14 @@
+olay,test_gunu,konu,duygu,olay_tweet,yumusak_olay_pct,yumusak_komsu_pct,yumusak_oran,argmax_olay_pct,argmax_komsu_pct,argmax_oran
+Anneler Günü,2009-05-10,Konu 3,Olumlu (y=1),2766,10.14,3.7,2.74,16.78,4.34,3.87
+Anneler Günü,2009-05-10,Konu 3,Olumsuz (y=0),2070,5.5,3.11,1.77,7.15,3.01,2.38
+Babalar Günü,2009-06-21,Konu 3,Olumsuz (y=0),4833,5.21,2.98,1.74,6.39,2.84,2.25
+NBA Finalleri,2009-06-04,Konu 48,Olumlu (y=1),2798,2.7,2.93,0.92,4.79,4.4,1.09
+NBA Finalleri,2009-06-04,Konu 48,Olumsuz (y=0),1991,3.21,2.69,1.19,6.13,3.96,1.55
+NBA Finalleri,2009-06-05,Konu 48,Olumlu (y=1),2782,2.8,2.93,0.96,4.39,4.46,0.98
+NBA Finalleri,2009-06-05,Konu 48,Olumsuz (y=0),2003,2.52,2.78,0.91,3.44,4.32,0.8
+NBA Finalleri,2009-06-06,Konu 48,Olumlu (y=1),2915,3.01,2.9,1.04,4.84,4.41,1.1
+NBA Finalleri,2009-06-06,Konu 48,Olumsuz (y=0),1895,2.67,2.75,0.97,3.8,4.29,0.88
+NBA Finalleri,2009-06-07,Konu 48,Olumlu (y=1),2848,3.16,2.87,1.1,4.67,4.42,1.06
+NBA Finalleri,2009-06-07,Konu 48,Olumsuz (y=0),1936,2.63,2.71,0.97,4.65,4.1,1.13
+NBA Finalleri,2009-06-14,Konu 48,Olumlu (y=1),2779,3.03,2.78,1.09,4.35,4.14,1.05
+NBA Finalleri,2009-06-14,Konu 48,Olumsuz (y=0),2013,2.67,2.55,1.05,4.32,3.95,1.09
