@@ -3041,6 +3041,22 @@ plt.show()
 """
 )
 
+md("""
+---
+## 5.16 Durak listesi ve konu sayısı taraması: ÖN KAYIT *(Tarih: 2026-12-07)*
+
+1. Motivasyon: hocanın yönlendirmesi (iki FARKLI konunun birer takvim olayıyla eşleşmesi gerekir; durak listesine "day, today, happy" gibi genel kelimeleri ekleyip yeniden çalıştırma ve konu sayısını birkaç değerle tarama önerildi). Önceki sonuçlarda tam eşleşen tek konu (konu 3) genel "gün" tweet'lerinden oluşuyordu.
+2. Izgara (sabit, 10 yapılandırma): durak listesi L1 = mevcut genişletilmiş liste (412) + {day, today, happy}; L2 = L1 + {tomorrow, tonight, night, time, morning, week, weekend, yesterday}. Konu sayısı k ∈ {15, 20, 30, 40, 50}. 2 liste x 5 k = 10 yapılandırma. Başka liste, başka k, başka kelime ekleme veya çıkarma YAPILMAYACAK; bu kural değiştirilmeyecek.
+3. Model: her yapılandırmada topic_50k eğitim bölümü, vectorizer ayarları aynı (min_df=10, max_df=0.50; durak listesi değişir, sözlük boyutu yapılandırma başına yazılır), NMF(init='nndsvda', max_iter=300, random_state=42); 213.496 temiz tweet'e yalnızca transform.
+4. İçerik temelli beklenen konu: olay terimli tweet'lerde argmax payı >= %20 VE zenginleşme >= 3x (önceki kural). Olay terim kümeleri dondurulmuş beş küme (Anneler, Babalar, BGT, İran, NBA).
+5. Kararlılık: kuralı geçen konular için 3 farklı %80 alt örnekte konu bazında üst-15 Jaccard ortalaması >= 0,5.
+6. Zaman kriteri: önceki 5.6 kriteri (komşu +-7 gün, olay günü hariç, >=1.000 tweet'li günler, yumuşak VE argmax, B = 20.000), duygu karışımı, saat kapsamı ve saat-ağırlıklı oran.
+7. İki-konu koşulu: aynı yapılandırmada, üst-15 kelime Jaccard benzerliği < 0,5 olan en az İKİ farklı konunun, 4, 5 ve 6. maddelerin hepsini sağlayıp İKİ FARKLI olayla eşleşmesi. İki konunun aynı olayla eşleşmesi ayrıca raporlanır ama birincil koşul değildir.
+8. İnsan adımı: yalnızca (4), (5) ve (6)'yı geçen en az iki farklı konu içeren yapılandırmalar için, iki kodlayıcı bağımsız olarak temsilî 10 tweet'in en az 7'sinin olayla ilgili olduğunu işaretler ve konu ismi olayla ilişkili olmalıdır. Birden fazla yapılandırma geçerse deterministik sıra: önce en küçük k, sonra L1 < L2; yine de hepsi raporlanır.
+9. Kapsam: yalnızca (4)'ü geçen konular analiz edilir; 10 yapılandırma x tüm olay günü keşif taraması YAPILMAYACAK; terimsiz duyarlılık YAPILMAYACAK (olaya özgül konu zaten o terimlerden oluşur); onun yerine olay terimli tweet'lerin konudaki payı (kesinlik) raporlanır.
+10. Raporlama: 10 yapılandırmanın TAMAMI sonuç ne olursa olsun tabloda gösterilir (kaç denendiği raporda belirtilir); sonuç olumsuz olsa da yazılır; önceki k=20/30/50 ve 5.15 sonuçları değişmez. Haftalık takvim örüntüleri (5.15) hocanın cevabı gereği "ek bulgu"dur, bu aramanın parçası değildir.
+""")
+
 # ==============================================================================
 # STEP 4: OLAP STAR SCHEMA, POWER BI & ANOMALY INPUTS
 # ==============================================================================
