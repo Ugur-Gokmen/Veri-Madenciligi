@@ -1,0 +1,7 @@
+yapilandirma,olay,test_gunu,konu,duygu,olay_tweet,yumusak_olay_pct,yumusak_komsu_pct,yumusak_oran,argmax_olay_pct,argmax_komsu_pct,argmax_oran
+L1_k50,Anneler Günü,2009-05-10,Konu 38,Olumlu (y=1),2755,3.02,1.95,1.55,7.22,2.86,2.53
+L1_k50,Anneler Günü,2009-05-10,Konu 38,Olumsuz (y=0),2065,1.68,1.23,1.37,2.95,1.5,1.96
+L2_k15,Anneler Günü,2009-05-10,Konu 12,Olumlu (y=1),2741,12.22,10.0,1.22,19.63,11.82,1.66
+L2_k15,Anneler Günü,2009-05-10,Konu 12,Olumsuz (y=0),2063,6.37,5.64,1.13,6.88,5.26,1.31
+L2_k40,Anneler Günü,2009-05-10,Konu 34,Olumlu (y=1),2741,3.73,2.34,1.59,9.89,3.32,2.98
+L2_k40,Anneler Günü,2009-05-10,Konu 34,Olumsuz (y=0),2063,2.07,1.54,1.34,3.59,1.94,1.85

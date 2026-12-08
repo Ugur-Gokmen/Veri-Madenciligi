@@ -1,0 +1,4 @@
+yapilandirma,durak_listesi,k,olay,test_gunu,konu,kararlilik,ort_jaccard,atanmis_gun_tweet,n_komsu,n_boot,yumusak_olay_pct,yumusak_ci95,yumusak_komsu_pct,yumusak_komsu_ust,yumusak_oran,yumusak_ci_ok,yumusak_p_raw,argmax_olay_pct,argmax_ci95,argmax_komsu_pct,argmax_komsu_ust,argmax_oran,argmax_ci_ok,argmax_p_raw,sonuc_etiket,uyari
+L1_k50,L1,50,Anneler Günü,2009-05-10,Konu 38,kararlı (>=0.5),0.6374,4820,8,20000,2.444,"[2.249, 2.649]",1.636,1.773,1.49,True,0.0,5.394,"[4.772, 6.037]",2.272,2.772,2.37,True,0.0,eşleşti (yumuşak + argmax),-
+L2_k15,L2,15,Anneler Günü,2009-05-10,Konu 12,kararlı (>=0.5),0.5882,4804,8,20000,9.707,"[9.277, 10.159]",8.113,8.382,1.2,True,0.0,14.155,"[13.177, 15.154]",8.992,9.877,1.57,True,0.0,eşleşti (yumuşak + argmax),-
+L2_k40,L2,40,Anneler Günü,2009-05-10,Konu 34,kararlı (>=0.5),0.732,4804,8,20000,3.016,"[2.8, 3.248]",1.994,2.169,1.51,True,0.0,7.182,"[6.474, 7.931]",2.719,3.434,2.64,True,0.0,eşleşti (yumuşak + argmax),-

@@ -1,0 +1,4 @@
+yapilandirma,durak_listesi,k,olay,konu_no,kararlilik,olay_terimli_toplam,olay_terimli_atanmis,argmax_tweet_sayisi,ortak_tweet_sayisi,olay_terimlide_konu_payi_pct,konu_argmax_icinde_olay_terim_pct
+L1_k50,L1,50,Anneler Günü,38,kararlı (>=0.5),2590,2589,4192,577,22.29,13.76
+L2_k15,L2,15,Anneler Günü,12,kararlı (>=0.5),2590,2589,16259,644,24.87,3.96
+L2_k40,L2,40,Anneler Günü,34,kararlı (>=0.5),2590,2589,5008,745,28.78,14.88

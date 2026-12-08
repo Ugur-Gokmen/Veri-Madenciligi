@@ -1,0 +1,11 @@
+yapilandirma,durak_listesi,durak_kelime_sayisi,k,sozluk_boyutu,bos_belge_213k,kural4_gecen_cift,kural4_gecen_konular,kural4_farkli_konu,kural5_kararli_konu,kural6_zaman_gecen_cift,kural6_farkli_olay,kural456_farkli_konu_jaccard_lt05,iki_konu_farkli_olay_kosulu,iki_konu_ayni_olay_notu,insan_adimi_gerekli,durum_ozeti
+L1_k15,L1,415,15,2977,8433,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)
+L1_k20,L1,415,20,2977,8433,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)
+L1_k30,L1,415,30,2977,8433,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)
+L1_k40,L1,415,40,2977,8433,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)
+L1_k50,L1,415,50,2977,8433,1,Anneler Günü: Konu 38,1,1,1,1,1,False,False,False,koşul sağlanmadı (tek olay/konu: Anneler Günü)
+L2_k15,L2,423,15,2969,9060,1,Anneler Günü: Konu 12,1,1,1,1,1,False,False,False,koşul sağlanmadı (tek olay/konu: Anneler Günü)
+L2_k20,L2,423,20,2969,9060,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)
+L2_k30,L2,423,30,2969,9060,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)
+L2_k40,L2,423,40,2969,9060,1,Anneler Günü: Konu 34,1,1,1,1,1,False,False,False,koşul sağlanmadı (tek olay/konu: Anneler Günü)
+L2_k50,L2,423,50,2969,9060,0,-,0,0,0,0,0,False,False,False,koşul sağlanmadı (0 konu geçti)

@@ -3057,6 +3057,324 @@ md("""
 10. Raporlama: 10 yapılandırmanın TAMAMI sonuç ne olursa olsun tabloda gösterilir (kaç denendiği raporda belirtilir); sonuç olumsuz olsa da yazılır; önceki k=20/30/50 ve 5.15 sonuçları değişmez. Haftalık takvim örüntüleri (5.15) hocanın cevabı gereği "ek bulgu"dur, bu aramanın parçası değildir.
 """)
 
+md("""
+---
+## 5.16 Durak listesi ve konu sayısı taraması (ön kayıtlı)
+Yukarıdaki `5.16 ÖN KAYIT` kuralları değiştirilmeden `10` yapılandırma (`L1`, `L2` × `k ∈ {15, 20, 30, 40, 50}`) `topic_50k` eğitim bölümü (`39.889` tweet) üzerinde çalıştırılmış ve `213.496` temiz tweet'e yalnızca `.transform(...)` uygulanmıştır (`k=20/30/50` genişletilmiş liste sonuçları ile `5.15` korunur; defterde tweet metni gösterilmez).
+""")
+
+code(
+    "5.16 ön kayıt ızgarasını (L1/L2 x k in {15,20,30,40,50}) çalıştırır veya sonuclar/ önbelleğinden yükler; içerik kuralı ilk 3 konu, geçenler için 3x%80 kararlılık, kesinlik, 5.6 B=20.000 zaman kriteri, duygu karışımı, saat kapsamı/ağırlıklı oran ve 7. madde iki-konu koşulu özetini yazdırır (tweet metni gösterilmez).",
+    """
+S516_ICERIK_CSV = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_icerik_kurali.csv')
+S516_OZET_CSV   = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_ozet.csv')
+S516_KAR_CSV    = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_gecenler_kararlilik.csv')
+S516_KES_CSV    = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_gecenler_kesinlik.csv')
+S516_ZAM_CSV    = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_gecenler_zaman.csv')
+S516_DUY_CSV    = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_gecenler_duygu.csv')
+S516_SAAT_CSV   = os.path.join(OUT_DIR, 'adim5_durak_k_taramasi_gecenler_saat.csv')
+
+s516_files = [S516_ICERIK_CSV, S516_OZET_CSV, S516_KAR_CSV, S516_KES_CSV, S516_ZAM_CSV, S516_DUY_CSV, S516_SAAT_CSV]
+
+STOP_L1_516 = sorted(set(STOP_TWITTER) | {'day', 'today', 'happy'})
+STOP_L2_516 = sorted(set(STOP_L1_516) | {'tomorrow', 'tonight', 'night', 'time', 'morning', 'week', 'weekend', 'yesterday'})
+STOP_GRID_516 = [('L1', STOP_L1_516), ('L2', STOP_L2_516)]
+K_GRID_516 = [15, 20, 30, 40, 50]
+
+if (not RUN_FULL_GRID) and all(os.path.exists(p) for p in s516_files):
+    df_516_ic   = pd.read_csv(S516_ICERIK_CSV)
+    df_516_oz   = pd.read_csv(S516_OZET_CSV)
+    df_516_kar  = pd.read_csv(S516_KAR_CSV)
+    df_516_kes  = pd.read_csv(S516_KES_CSV)
+    df_516_zam  = pd.read_csv(S516_ZAM_CSV)
+    df_516_duy  = pd.read_csv(S516_DUY_CSV)
+    df_516_saat = pd.read_csv(S516_SAAT_CSV)
+else:
+    if 'saat' not in df_prep.columns:
+        df_prep['saat'] = pd.to_datetime(df_prep['dt']).dt.hour.astype(int)
+
+    rng_s516 = np.random.RandomState(RANDOM_STATE)
+    n_tr_516 = len(t50_tr)
+    sub_idx_516 = [rng_s516.choice(n_tr_516, size=int(round(0.80 * n_tr_516)), replace=False) for _ in range(3)]
+
+    ic_rows_516, oz_rows_516 = [], []
+    kar_rows_516, kes_rows_516 = [], []
+    zam_rows_516, duy_rows_516, saat_rows_516 = [], [], []
+
+    for l_ad, slist in STOP_GRID_516:
+        tf_cfg = TfidfVectorizer(stop_words=slist, min_df=10, max_df=0.50)
+        X_tr_cfg = tf_cfg.fit_transform(t50_tr['text_topic'])
+        X_213_cfg = tf_cfg.transform(df_prep['text_topic'])
+        vocab_cfg = tf_cfg.get_feature_names_out()
+        n_vocab = int(len(vocab_cfg))
+
+        for k_val in K_GRID_516:
+            cfg_ad = f'{l_ad}_k{k_val}'
+            nmf_cfg = NMF(n_components=k_val, init='nndsvda', max_iter=300, random_state=RANDOM_STATE).fit(X_tr_cfg)
+            W_cfg = nmf_cfg.transform(X_213_cfg)
+            rs_cfg = W_cfg.sum(axis=1)
+            val_cfg = rs_cfg > 0
+            n_bos_cfg = int((~val_cfg).sum())
+            Wn_cfg = np.zeros_like(W_cfg, dtype=np.float64)
+            Wn_cfg[val_cfg] = W_cfg[val_cfg] / rs_cfg[val_cfg, None]
+            tid_cfg = np.where(val_cfg, np.argmax(W_cfg, axis=1), -1)
+            base_cfg = {ti: float((tid_cfg[val_cfg] == ti).mean()) for ti in range(k_val)}
+            top15_sets_cfg = [set(vocab_cfg[np.argsort(c)[::-1][:15]]) for c in nmf_cfg.components_]
+            top15_str_cfg = [', '.join(vocab_cfg[np.argsort(c)[::-1][:15]]) for c in nmf_cfg.components_]
+
+            pass_pairs_cfg = []
+            for o_ad, o_cfg in OLAY_TERIMLERI.items():
+                m_t = (df_prep[f'ind_{o_ad}'].values == 1)
+                m_ev = val_cfg & m_t
+                cand = []
+                for ti in range(k_val):
+                    arg_ev = float((tid_cfg[m_ev] == ti).mean())
+                    soft_ev = float(Wn_cfg[m_ev, ti].mean())
+                    b_arg = base_cfg[ti]
+                    zg = (arg_ev / b_arg) if b_arg > 0 else 0.0
+                    gc = (arg_ev * 100.0 >= 20.0) and (zg >= 3.0)
+                    cand.append((arg_ev, soft_ev, ti, b_arg, zg, gc))
+                cand.sort(key=lambda x: (x[0], x[1]), reverse=True)
+                any_p = any(x[5] for x in cand)
+                for _, _, ti, _, _, gc in cand:
+                    if gc:
+                        pass_pairs_cfg.append((o_ad, ti))
+                for r_i, (arg_ev, soft_ev, ti, b_arg, zg, gc) in enumerate(cand[:3], start=1):
+                    ilk3 = ', '.join(vocab_cfg[np.argsort(nmf_cfg.components_[ti])[::-1][:3]])
+                    ic_rows_516.append({
+                        'yapilandirma': cfg_ad, 'durak_listesi': l_ad, 'durak_kelime_sayisi': len(slist),
+                        'k': k_val, 'sozluk_boyutu': n_vocab, 'bos_belge_213k': n_bos_cfg,
+                        'olay': o_ad, 'terimli_tweet_toplam': int(m_t.sum()), 'terimli_tweet_atanmis': int(m_ev.sum()),
+                        'sira': r_i, 'konu_no': ti, 'ilk3_kelime': ilk3,
+                        'yumusak_pay_pct': round(100.0 * soft_ev, 2),
+                        'argmax_pay_pct': round(100.0 * arg_ev, 2),
+                        'taban_argmax_pct': round(100.0 * b_arg, 2),
+                        'zenginlesme_oran': round(zg, 2),
+                        'kural_saglandi': bool(gc),
+                        'kural_sonucu': 'içerik temelli beklenen konu' if gc else ('konu düzeyinde eşleşme yok' if not any_p else 'eşik altı'),
+                        'olay_kural_ozeti': 'içerik temelli beklenen konu var' if any_p else 'konu düzeyinde eşleşme yok',
+                    })
+
+            pass_topics_cfg = sorted(set(ti for _, ti in pass_pairs_cfg))
+            kar_cfg_map = {}
+            if pass_topics_cfg:
+                pts_cfg = np.zeros((k_val, 3))
+                for s_i, idx_s in enumerate(sub_idx_516):
+                    sm = NMF(n_components=k_val, init='nndsvda', max_iter=300, random_state=RANDOM_STATE).fit(X_tr_cfg[idx_s])
+                    ss = [set(vocab_cfg[np.argsort(c)[::-1][:15]]) for c in sm.components_]
+                    jmat = jaccard_matrix(top15_sets_cfg, ss)
+                    ri, ci = linear_sum_assignment(-jmat)
+                    for r, c in zip(ri, ci):
+                        pts_cfg[r, s_i] = jmat[r, c]
+                for ti in pass_topics_cfg:
+                    ort_j = float(pts_cfg[ti].mean())
+                    et_k = 'kararlı (>=0.5)' if ort_j >= 0.50 else 'kararsız'
+                    kar_cfg_map[ti] = (et_k, round(ort_j, 4))
+                    kar_rows_516.append({
+                        'yapilandirma': cfg_ad, 'durak_listesi': l_ad, 'k': k_val, 'konu_no': ti,
+                        'j_alt1': round(float(pts_cfg[ti, 0]), 4),
+                        'j_alt2': round(float(pts_cfg[ti, 1]), 4),
+                        'j_alt3': round(float(pts_cfg[ti, 2]), 4),
+                        'ort_jaccard': round(ort_j, 4),
+                        'etiket': et_k,
+                        'ust_15_kelime': top15_str_cfg[ti],
+                    })
+
+                df_at_c = df_prep[val_cfg].copy().reset_index(drop=True)
+                W_at_c, am_at_c = Wn_cfg[val_cfg], tid_cfg[val_cfg]
+                gun_ind_c = {g: np.where(df_at_c['day_str'].values == g)[0] for g in gun_sirali}
+                sg_c = soft_gun_df[['day_str', 'day_dt', 'kucuk_gun_lt1000']].copy()
+                for ti in pass_topics_cfg:
+                    sg_c[f'soft_k{ti}'] = [float(W_at_c[gun_ind_c[g], ti].mean()) for g in gun_sirali]
+                    sg_c[f'argmax_k{ti}'] = [float((am_at_c[gun_ind_c[g]] == ti).mean()) for g in gun_sirali]
+
+                for o_ad, ti in pass_pairs_cfg:
+                    m_t = (df_prep[f'ind_{o_ad}'].values == 1)
+                    m_ev = val_cfg & m_t
+                    n_arg_ti = int((tid_cfg == ti).sum())
+                    n_ortak = int(((tid_cfg == ti) & m_t).sum())
+                    et_k, ort_j = kar_cfg_map[ti]
+                    kes_rows_516.append({
+                        'yapilandirma': cfg_ad, 'durak_listesi': l_ad, 'k': k_val,
+                        'olay': o_ad, 'konu_no': ti, 'kararlilik': et_k,
+                        'olay_terimli_toplam': int(m_t.sum()),
+                        'olay_terimli_atanmis': int(m_ev.sum()),
+                        'argmax_tweet_sayisi': n_arg_ti,
+                        'ortak_tweet_sayisi': n_ortak,
+                        'olay_terimlide_konu_payi_pct': round(100.0 * n_ortak / max(1, int(m_ev.sum())), 2),
+                        'konu_argmax_icinde_olay_terim_pct': round(100.0 * n_ortak / max(1, n_arg_ti), 2),
+                    })
+
+                    cfg_o = OLAY_TERIMLERI[o_ad]
+                    for g_str in cfg_o['gunler']:
+                        km = komsu_mask_al(g_str, cfg_o['sadece_17_25'])
+                        kd = sg_c.loc[km, 'day_str'].tolist()
+                        io = gun_ind_c[g_str]
+                        rs = cift_bootstrap_testi(W_at_c[io, ti], sg_c.loc[km, f'soft_k{ti}'].values, n_boot=20000, seed=RANDOM_STATE)
+                        ra = cift_bootstrap_testi((am_at_c[io] == ti).astype(float), sg_c.loc[km, f'argmax_k{ti}'].values, n_boot=20000, seed=RANDOM_STATE)
+                        et_z = 'güvenilmez (<5 komşu)' if len(kd) < 5 else ('eşleşti (yumuşak + argmax)' if (rs['ci_ok'] and ra['ci_ok']) else ('tanıma duyarlı' if (rs['ci_ok'] or ra['ci_ok']) else 'eşleşmedi'))
+                        zam_rows_516.append({
+                            'yapilandirma': cfg_ad, 'durak_listesi': l_ad, 'k': k_val,
+                            'olay': o_ad, 'test_gunu': g_str, 'konu': f'Konu {ti}',
+                            'kararlilik': et_k, 'ort_jaccard': ort_j,
+                            'atanmis_gun_tweet': len(io), 'n_komsu': len(kd), 'n_boot': 20000,
+                            'yumusak_olay_pct': rs['olay_pay_pct'], 'yumusak_ci95': f"[{rs['olay_ci95_alt']}, {rs['olay_ci95_ust']}]",
+                            'yumusak_komsu_pct': rs['komsu_ort_pct'], 'yumusak_komsu_ust': rs['komsu_ci95_ust'],
+                            'yumusak_oran': rs['oran'], 'yumusak_ci_ok': rs['ci_ok'], 'yumusak_p_raw': rs['p_raw'],
+                            'argmax_olay_pct': ra['olay_pay_pct'], 'argmax_ci95': f"[{ra['olay_ci95_alt']}, {ra['olay_ci95_ust']}]",
+                            'argmax_komsu_pct': ra['komsu_ort_pct'], 'argmax_komsu_ust': ra['komsu_ci95_ust'],
+                            'argmax_oran': ra['oran'], 'argmax_ci_ok': ra['ci_ok'], 'argmax_p_raw': ra['p_raw'],
+                            'sonuc_etiket': et_z, 'uyari': '%100 olumsuz blok' if cfg_o['sadece_17_25'] else '-',
+                        })
+
+                        for yv, yad in [(1, 'Olumlu (y=1)'), (0, 'Olumsuz (y=0)')]:
+                            ioy = io[df_at_c.loc[io, 'y'].values == yv]
+                            if len(ioy) == 0:
+                                continue
+                            soy, aoy = float(W_at_c[ioy, ti].mean()), float((am_at_c[ioy] == ti).mean())
+                            sky, aky = [], []
+                            for kg in kd:
+                                ik = gun_ind_c[kg]
+                                iky = ik[df_at_c.loc[ik, 'y'].values == yv]
+                                if len(iky) > 0:
+                                    sky.append(float(W_at_c[iky, ti].mean()))
+                                    aky.append(float((am_at_c[iky] == ti).mean()))
+                            kso = float(np.mean(sky)) if sky else np.nan
+                            kao = float(np.mean(aky)) if aky else np.nan
+                            duy_rows_516.append({
+                                'yapilandirma': cfg_ad, 'olay': o_ad, 'test_gunu': g_str, 'konu': f'Konu {ti}',
+                                'duygu': yad, 'olay_tweet': len(ioy),
+                                'yumusak_olay_pct': round(100*soy, 2), 'yumusak_komsu_pct': round(100*kso, 2),
+                                'yumusak_oran': round(soy/kso, 2) if (kso and kso > 0) else np.inf,
+                                'argmax_olay_pct': round(100*aoy, 2), 'argmax_komsu_pct': round(100*kao, 2),
+                                'argmax_oran': round(aoy/kao, 2) if (kao and kao > 0) else np.inf,
+                            })
+
+                        sub_o = df_at_c.iloc[io]
+                        sub_k = df_at_c[df_at_c['day_str'].isin(kd)]
+                        q_h = sub_k['saat'].value_counts().reindex(range(24), fill_value=0).values.astype(float)
+                        q_h /= q_h.sum()
+                        os0, oa0 = float(W_at_c[io, ti].mean()), float((am_at_c[io] == ti).mean())
+                        ks0, ka0 = float(sg_c.loc[km, f'soft_k{ti}'].mean()), float(sg_c.loc[km, f'argmax_k{ti}'].mean())
+                        ws, rws, rwa = 0.0, 0.0, 0.0
+                        for h in range(24):
+                            hm = (sub_o['saat'].values == h)
+                            if hm.sum() > 0 and q_h[h] > 0:
+                                ws += q_h[h]
+                                rws += q_h[h] * float(W_at_c[io[hm], ti].mean())
+                                rwa += q_h[h] * float((am_at_c[io[hm]] == ti).mean())
+                        saat_rows_516.append({
+                            'yapilandirma': cfg_ad, 'olay': o_ad, 'test_gunu': g_str, 'konu': f'Konu {ti}',
+                            'aktif_saat_sayisi': int(df_prep.loc[df_prep['day_str'] == g_str, 'saat'].nunique()),
+                            'kismi_gun_le12': int(df_prep.loc[df_prep['day_str'] == g_str, 'saat'].nunique() <= 12),
+                            'kapsanan_komsu_saat_pct': round(100 * ws, 2),
+                            'orijinal_yumusak_pct': round(100 * os0, 3), 'saat_ag_yumusak_pct': round(100 * rws / ws, 3),
+                            'orijinal_yumusak_oran': round(os0 / ks0, 2), 'saat_ag_yumusak_oran': round((rws / ws) / ks0, 2),
+                            'orijinal_argmax_pct': round(100 * oa0, 3), 'saat_ag_argmax_pct': round(100 * rwa / ws, 3),
+                            'orijinal_argmax_oran': round(oa0 / ka0, 2), 'saat_ag_argmax_oran': round((rwa / ws) / ka0, 2),
+                        })
+
+            # Madde 7 değerlendirmesi (bu yapılandırma için)
+            gecen_456 = []
+            for zr in [z for z in zam_rows_516 if z['yapilandirma'] == cfg_ad]:
+                ti_z = int(zr['konu'].split()[1])
+                if zr['kararlilik'] == 'kararlı (>=0.5)' and zr['sonuc_etiket'] == 'eşleşti (yumuşak + argmax)':
+                    gecen_456.append((zr['olay'], ti_z))
+            gecen_456_konular = sorted(set(t for _, t in gecen_456))
+            gecen_456_olaylar = sorted(set(o for o, _ in gecen_456))
+
+            # Üst-15 Jaccard < 0.5 ile farklı konu bileşen sayısı
+            if len(gecen_456_konular) <= 1:
+                farkli_konu_j_lt05 = len(gecen_456_konular)
+            else:
+                # Greedy/connected components where edge exists if Jaccard >= 0.5 (distinct topics require Jaccard < 0.5)
+                benzer_gruplar = []
+                for t_cand in gecen_456_konular:
+                    if all((len(top15_sets_cfg[t_cand] & top15_sets_cfg[t_rep]) / len(top15_sets_cfg[t_cand] | top15_sets_cfg[t_rep])) < 0.50 for t_rep in benzer_gruplar):
+                        benzer_gruplar.append(t_cand)
+                farkli_konu_j_lt05 = len(benzer_gruplar)
+
+            iki_konu_farkli_olay = (farkli_konu_j_lt05 >= 2) and (len(gecen_456_olaylar) >= 2)
+            iki_konu_ayni_olay = (farkli_konu_j_lt05 >= 2) and (len(gecen_456_olaylar) == 1)
+            insan_gerekli = (farkli_konu_j_lt05 >= 2)
+
+            oz_rows_516.append({
+                'yapilandirma': cfg_ad,
+                'durak_listesi': l_ad,
+                'durak_kelime_sayisi': len(slist),
+                'k': k_val,
+                'sozluk_boyutu': n_vocab,
+                'bos_belge_213k': n_bos_cfg,
+                'kural4_gecen_cift': len(pass_pairs_cfg),
+                'kural4_gecen_konular': '; '.join(f'{o}: Konu {t}' for o, t in pass_pairs_cfg) if pass_pairs_cfg else '-',
+                'kural4_farkli_konu': len(pass_topics_cfg),
+                'kural5_kararli_konu': sum(1 for ti in pass_topics_cfg if kar_cfg_map[ti][0] == 'kararlı (>=0.5)'),
+                'kural6_zaman_gecen_cift': len(gecen_456),
+                'kural6_farkli_olay': len(gecen_456_olaylar),
+                'kural456_farkli_konu_jaccard_lt05': farkli_konu_j_lt05,
+                'iki_konu_farkli_olay_kosulu': bool(iki_konu_farkli_olay),
+                'iki_konu_ayni_olay_notu': bool(iki_konu_ayni_olay),
+                'insan_adimi_gerekli': bool(insan_gerekli),
+                'durum_ozeti': (
+                    'koşul sağlandı (en az 2 farklı konu x 2 farklı olay)' if iki_konu_farkli_olay else (
+                        'aynı olayda >=2 konu' if iki_konu_ayni_olay else (
+                            f"koşul sağlanmadı (0 konu geçti)" if not pass_pairs_cfg else
+                            f"koşul sağlanmadı (tek olay/konu: {', '.join(gecen_456_olaylar) if gecen_456_olaylar else 'zaman/kararlılık elendi'})"
+                        )
+                    )
+                ),
+            })
+
+    df_516_ic   = pd.DataFrame(ic_rows_516)
+    df_516_oz   = pd.DataFrame(oz_rows_516)
+    df_516_kar  = pd.DataFrame(kar_rows_516)
+    df_516_kes  = pd.DataFrame(kes_rows_516)
+    df_516_zam  = pd.DataFrame(zam_rows_516)
+    df_516_duy  = pd.DataFrame(duy_rows_516)
+    df_516_saat = pd.DataFrame(saat_rows_516)
+
+    df_516_ic.to_csv(S516_ICERIK_CSV, index=False)
+    df_516_oz.to_csv(S516_OZET_CSV, index=False)
+    df_516_kar.to_csv(S516_KAR_CSV, index=False)
+    df_516_kes.to_csv(S516_KES_CSV, index=False)
+    df_516_zam.to_csv(S516_ZAM_CSV, index=False)
+    df_516_duy.to_csv(S516_DUY_CSV, index=False)
+    df_516_saat.to_csv(S516_SAAT_CSV, index=False)
+
+print('=== 5.16a. 10 YAPILANDIRMA ÖZETİ VE 7. MADDE İKİ-KONU KOŞULU DEĞERLENDİRMESİ ===')
+print(df_516_oz[['yapilandirma', 'durak_kelime_sayisi', 'sozluk_boyutu', 'bos_belge_213k',
+                 'kural4_gecen_cift', 'kural4_gecen_konular', 'kural5_kararli_konu',
+                 'kural6_zaman_gecen_cift', 'kural6_farkli_olay', 'kural456_farkli_konu_jaccard_lt05',
+                 'iki_konu_farkli_olay_kosulu', 'insan_adimi_gerekli', 'durum_ozeti']].to_string(index=False))
+
+n_insan = int(df_516_oz['insan_adimi_gerekli'].sum())
+print(f'\\n8. madde insan adımı gereken yapılandırma sayısı: {n_insan}/10' + (' -> yerel_kullanim/ şablonu üretilmedi.' if n_insan == 0 else ''))
+
+print('\\n=== 5.16b. İÇERİK TEMELLİ KURAL: 10 YAPILANDIRMA x 5 OLAY x İLK 3 KONU (150 SATIR) ===')
+cols_ic516 = ['yapilandirma', 'sozluk_boyutu', 'olay', 'terimli_tweet_toplam', 'terimli_tweet_atanmis',
+              'sira', 'konu_no', 'ilk3_kelime', 'argmax_pay_pct', 'taban_argmax_pct', 'zenginlesme_oran', 'kural_sonucu']
+print(df_516_ic[cols_ic516].to_string(index=False))
+
+print('\\n=== 5.16c. KURALI GEÇEN KONULAR: 3x%80 KARARLILIK ===')
+print(df_516_kar.to_string(index=False))
+
+print('\\n=== 5.16d. KURALI GEÇEN KONULAR: KESİNLİK VE OLAY TERİMLİ PAY ===')
+print(df_516_kes.to_string(index=False))
+
+print('\\n=== 5.16e. KURALI GEÇEN KONULAR: 5.6 ZAMAN KRİTERİ (B = 20.000, Yumuşak + Argmax) ===')
+cols_z516 = ['yapilandirma', 'olay', 'test_gunu', 'konu', 'kararlilik', 'n_komsu',
+             'yumusak_olay_pct', 'yumusak_komsu_pct', 'yumusak_oran', 'yumusak_ci_ok', 'yumusak_p_raw',
+             'argmax_olay_pct', 'argmax_komsu_pct', 'argmax_oran', 'argmax_ci_ok', 'argmax_p_raw', 'sonuc_etiket', 'uyari']
+print(df_516_zam[cols_z516].to_string(index=False))
+
+print('\\n=== 5.16f. KURALI GEÇEN KONULAR: DUYGU KARIŞIMI KONTROLÜ ===')
+print(df_516_duy.to_string(index=False))
+
+print('\\n=== 5.16g. KURALI GEÇEN KONULAR: SAAT KAPSAMI VE SAAT-AĞIRLIKLI ORAN ===')
+print(df_516_saat.to_string(index=False))
+"""
+)
+
 # ==============================================================================
 # STEP 4: OLAP STAR SCHEMA, POWER BI & ANOMALY INPUTS
 # ==============================================================================

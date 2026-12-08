@@ -1,0 +1,4 @@
+yapilandirma,durak_listesi,k,konu_no,j_alt1,j_alt2,j_alt3,ort_jaccard,etiket,ust_15_kelime
+L1_k50,L1,50,38,0.6667,0.5789,0.6667,0.6374,kararlı (>=0.5),"birthday, party, th, mom, tell, early, cake, wishes, baby, wonderful, excited, wanted, mum, year, yesterday"
+L2_k15,L2,15,12,0.7647,0.5,0.5,0.5882,kararlı (>=0.5),"great, hope, thank, show, nice, awesome, watching, movie, people, weather, job, life, friends, sounds, start"
+L2_k40,L2,40,34,0.7647,0.7647,0.6667,0.732,kararlı (>=0.5),"birthday, party, th, mom, early, tell, excited, baby, cake, wishes, wonderful, coming, wanted, friday, year"

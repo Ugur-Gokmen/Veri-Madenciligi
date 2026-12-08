@@ -1,0 +1,4 @@
+yapilandirma,olay,test_gunu,konu,aktif_saat_sayisi,kismi_gun_le12,kapsanan_komsu_saat_pct,orijinal_yumusak_pct,saat_ag_yumusak_pct,orijinal_yumusak_oran,saat_ag_yumusak_oran,orijinal_argmax_pct,saat_ag_argmax_pct,orijinal_argmax_oran,saat_ag_argmax_oran
+L1_k50,Anneler Günü,2009-05-10,Konu 38,15,0,68.47,2.444,2.316,1.49,1.42,5.394,4.948,2.37,2.18
+L2_k15,Anneler Günü,2009-05-10,Konu 12,15,0,68.48,9.707,9.296,1.2,1.15,14.155,13.235,1.57,1.47
+L2_k40,Anneler Günü,2009-05-10,Konu 34,15,0,68.48,3.016,2.849,1.51,1.43,7.182,6.336,2.64,2.33
