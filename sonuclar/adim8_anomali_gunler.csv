@@ -1,0 +1,49 @@
+tarih,haftanin_gunu,grup,aktif_saat_sayisi,toplam_tweet,kismi_gun_bayragi,kucuk_gun_bayragi,blok_17_25_bayragi,olay_gunu_bayragi,olay_adi,bosluk_sonrasi,isaretli_konu_sayisi,en_buyuk_mutlak_z,isaretli_konular,if_skor,if_isaret,if_tohum_sayisi,sinif
+2009-04-06,Pazartesi,Hafta içi,2,2645,1,0,0,0,Yok,0,0,2.001828,,0.439996,0,0,
+2009-04-07,Salı,Hafta içi,9,4989,1,0,0,0,Yok,0,0,2.298486,,0.436216,0,0,
+2009-04-17,Cuma,Hafta içi,3,2502,1,0,0,0,Yok,1,1,3.935036,K8 (+3.9),0.476006,0,1,Kısmi saat kapsamı (≤12 saat)
+2009-04-18,Cumartesi,Cumartesi,14,4990,0,0,0,0,Yok,0,0,0.876538,,0.36749,0,0,
+2009-04-19,Pazar,Pazar,16,4992,0,0,0,0,Yok,0,0,1.694672,,0.394703,0,0,
+2009-04-20,Pazartesi,Hafta içi,11,4989,1,0,0,0,Yok,0,0,1.710073,,0.436528,0,0,
+2009-04-21,Salı,Hafta içi,5,4997,1,0,0,0,Yok,0,0,1.202079,,0.415934,0,0,
+2009-05-01,Cuma,Hafta içi,4,4988,1,0,0,0,Yok,1,0,2.752465,,0.450199,0,0,
+2009-05-02,Cumartesi,Cumartesi,17,4988,0,0,0,0,Yok,0,0,1.195208,,0.398483,0,0,
+2009-05-03,Pazar,Pazar,21,4989,0,0,0,0,Yok,0,0,1.259909,,0.375638,0,0,
+2009-05-04,Pazartesi,Hafta içi,8,4993,1,0,0,0,Yok,0,0,1.813627,,0.448868,0,0,
+2009-05-09,Cumartesi,Cumartesi,6,4986,1,0,0,0,Yok,1,1,6.161997,K15 (+6.2),0.473491,0,0,Kısmi saat kapsamı (≤12 saat)
+2009-05-10,Pazar,Pazar,15,4994,0,0,0,1,Anneler Günü,0,2,12.122378,"K3 (+6.3), K15 (+12.1)",0.555437,1,20,Dondurulmuş olay günü
+2009-05-11,Pazartesi,Hafta içi,3,3196,1,0,0,0,Yok,0,0,1.892474,,0.401379,0,0,
+2009-05-13,Çarşamba,Hafta içi,4,3188,1,0,0,0,Yok,1,0,3.150755,,0.431473,0,0,
+2009-05-14,Perşembe,Hafta içi,11,4993,1,0,0,0,Yok,0,0,1.641543,,0.383716,0,0,
+2009-05-16,Cumartesi,Cumartesi,5,4991,1,0,0,0,Yok,1,0,2.010042,,0.418786,0,0,
+2009-05-17,Pazar,Pazar,20,4988,0,0,0,0,Yok,0,0,1.458852,,0.388076,0,0,
+2009-05-18,Pazartesi,Hafta içi,9,4983,1,0,0,0,Yok,0,0,1.418344,,0.417158,0,0,
+2009-05-21,Perşembe,Hafta içi,1,1501,1,0,0,0,Yok,1,0,3.400459,,0.455205,0,0,
+2009-05-22,Cuma,Hafta içi,9,4983,1,0,0,0,Yok,0,0,1.869128,,0.445842,0,0,
+2009-05-23,Cumartesi,Cumartesi,1,140,1,1,0,0,Yok,0,2,4.86286,"K9 (-4.9), K19 (+3.8)",0.55786,1,20,Küçük gün (<1.000 tweet; örnekleme gürültüsü)
+2009-05-25,Pazartesi,Hafta içi,1,133,1,1,0,0,Yok,1,4,9.83403,"K9 (+9.8), K11 (-3.7), K15 (+3.6), K17 (-3.9)",0.615242,1,20,Küçük gün (<1.000 tweet; örnekleme gürültüsü)
+2009-05-26,Salı,Hafta içi,3,4984,1,0,0,0,Yok,0,0,2.188696,,0.433185,0,0,
+2009-05-27,Çarşamba,Hafta içi,1,645,1,1,0,0,Yok,0,1,3.674898,K9 (-3.7),0.470396,0,0,Küçük gün (<1.000 tweet; örnekleme gürültüsü)
+2009-05-28,Perşembe,Hafta içi,4,4993,1,0,0,0,Yok,0,0,2.213241,,0.41533,0,0,
+2009-05-29,Cuma,Hafta içi,20,4987,0,0,0,0,Yok,0,0,1.529153,,0.40421,0,0,
+2009-05-30,Cumartesi,Cumartesi,24,4982,0,0,0,1,BGT Finali,0,0,1.56315,,0.385347,0,0,
+2009-05-31,Pazar,Pazar,21,4987,0,0,0,0,Yok,0,0,1.140905,,0.374371,0,0,
+2009-06-01,Pazartesi,Hafta içi,24,4982,0,0,0,0,Yok,0,0,2.243418,,0.404842,0,0,
+2009-06-02,Salı,Hafta içi,24,4984,0,0,0,0,Yok,0,0,1.170116,,0.382705,0,0,
+2009-06-03,Çarşamba,Hafta içi,11,4982,1,0,0,0,Yok,0,0,1.542777,,0.388758,0,0,
+2009-06-04,Perşembe,Hafta içi,8,4989,1,0,0,1,NBA Finalleri,0,0,1.660308,,0.440048,0,0,
+2009-06-05,Cuma,Hafta içi,16,4992,0,0,0,1,NBA Finalleri,0,0,2.5059,,0.443101,0,0,
+2009-06-06,Cumartesi,Cumartesi,24,4983,0,0,0,1,NBA Finalleri,0,0,1.05015,,0.372454,0,0,
+2009-06-07,Pazar,Pazar,22,4985,0,0,0,1,NBA Finalleri,0,0,1.454438,,0.378127,0,0,
+2009-06-14,Pazar,Pazar,3,4994,1,0,0,1,İran Seçimi + NBA Finalleri,1,1,3.851243,K17 (+3.9),0.42404,0,0,Kısmi saat kapsamı (≤12 saat)
+2009-06-15,Pazartesi,Hafta içi,24,4992,0,0,0,1,İran Seçimi,0,0,1.400172,,0.398315,0,0,
+2009-06-16,Salı,Hafta içi,24,4989,0,0,0,1,İran Seçimi,0,0,2.640256,,0.446584,0,0,
+2009-06-17,Çarşamba,Hafta içi,24,4987,0,0,1,1,İran Seçimi,0,2,4.848107,"K4 (-4.2), K16 (+4.8)",0.521361,1,20,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-18,Perşembe,Hafta içi,23,4988,0,0,1,0,Yok,0,3,6.14814,"K4 (-4.5), K5 (+4.0), K16 (+6.1)",0.494285,0,0,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-19,Cuma,Hafta içi,24,4990,0,0,1,0,Yok,0,4,4.422896,"K4 (-4.4), K5 (+3.6), K9 (+3.6), K16 (+4.2)",0.514414,1,20,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-20,Cumartesi,Cumartesi,24,4989,0,0,1,0,Yok,0,4,5.191091,"K4 (-4.7), K5 (+3.9), K13 (+4.7), K16 (+5.2)",0.540851,1,20,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-21,Pazar,Pazar,10,4986,1,0,1,1,Babalar Günü,0,4,5.090767,"K2 (-3.5), K4 (-5.1), K5 (+4.7), K16 (+4.0)",0.587257,1,20,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-22,Pazartesi,Hafta içi,11,4991,1,0,1,0,Yok,0,4,7.722782,"K4 (-4.5), K5 (+3.9), K12 (+6.1), K16 (+7.7)",0.572029,1,20,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-23,Salı,Hafta içi,14,4994,0,0,1,0,Yok,0,3,5.855445,"K4 (-4.6), K12 (+3.7), K16 (+5.9)",0.515365,1,19,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-24,Çarşamba,Hafta içi,4,4992,1,0,1,0,Yok,0,5,6.463852,"K4 (-4.9), K5 (+6.5), K11 (+3.6), K13 (+3.6), K16 (+6.4)",0.583246,1,20,17–25 Haziran bloğu (toplama artefaktı)
+2009-06-25,Perşembe,Hafta içi,11,4991,1,0,1,0,Yok,0,3,4.887991,"K4 (-4.9), K12 (+3.6), K16 (+4.6)",0.553275,1,20,17–25 Haziran bloğu (toplama artefaktı)

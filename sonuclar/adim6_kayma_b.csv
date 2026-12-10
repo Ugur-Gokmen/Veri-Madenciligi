@@ -1,0 +1,9 @@
+model,alt_kume,tweet,ozgulluk
+"Lojistik regresyon · TF-IDF (1–2), C=1",(a) tümü,44908,0.714104
+"Lojistik regresyon · TF-IDF (1–2), C=1",(b) yalnızca yeni kullanıcılar,40086,0.71389
+"Lojistik regresyon · TF-IDF (1–2), C=1",eğitimde birebir aynısı VAR,535,0.82243
+"Lojistik regresyon · TF-IDF (1–2), C=1",eğitimde birebir aynısı YOK,44373,0.712798
+"Naive Bayes · sayım (1–2), alpha=3",(a) tümü,44908,0.749354
+"Naive Bayes · sayım (1–2), alpha=3",(b) yalnızca yeni kullanıcılar,40086,0.750262
+"Naive Bayes · sayım (1–2), alpha=3",eğitimde birebir aynısı VAR,535,0.781308
+"Naive Bayes · sayım (1–2), alpha=3",eğitimde birebir aynısı YOK,44373,0.748969

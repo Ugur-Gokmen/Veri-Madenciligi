@@ -1,0 +1,9 @@
+model,alt_kume,tweet,olumlu_orani,olumlu_tahmin_payi,dogruluk,makro_f1,roc_auc,duyarlilik_olumlu,ozgulluk
+"Lojistik regresyon · TF-IDF (1–2), C=1",(a) tümü,4989,0.341551,0.493285,0.752856,0.745925,0.869417,0.860329,0.697108
+"Lojistik regresyon · TF-IDF (1–2), C=1",(b) yalnızca yeni kullanıcılar,4387,0.338956,0.488945,0.756553,0.749123,0.870713,0.862139,0.702414
+"Lojistik regresyon · TF-IDF (1–2), C=1",eğitimde birebir aynısı VAR,81,0.518519,0.592593,0.876543,0.875,0.936813,0.952381,0.794872
+"Lojistik regresyon · TF-IDF (1–2), C=1",eğitimde birebir aynısı YOK,4908,0.338631,0.491646,0.750815,0.743424,0.867136,0.858002,0.695933
+"Naive Bayes · sayım (1–2), alpha=3",(a) tümü,4989,0.341551,0.447184,0.755662,0.744248,0.838743,0.796948,0.734247
+"Naive Bayes · sayım (1–2), alpha=3",(b) yalnızca yeni kullanıcılar,4387,0.338956,0.443355,0.757009,0.744922,0.838885,0.795562,0.737241
+"Naive Bayes · sayım (1–2), alpha=3",eğitimde birebir aynısı VAR,81,0.518519,0.604938,0.864198,0.862096,0.903236,0.952381,0.769231
+"Naive Bayes · sayım (1–2), alpha=3",eğitimde birebir aynısı YOK,4908,0.338631,0.44458,0.753871,0.741733,0.837339,0.79302,0.733826

@@ -1,0 +1,7 @@
+kod,model,dogruluk,makro_f1,roc_auc,kesinlik_olumlu,duyarlilik_olumlu,kesinlik_olumsuz,duyarlilik_olumsuz,cd_makro_f1,cd_std,fark_test_cd
+taban,Taban çizgisi (çoğunluk sınıfı),0.582852,0.368229,0.5,0.582852,1.0,0.0,0.0,0.368158,0.000888,7.2e-05
+agac,"Karar ağacı · var/yok, 500 kelime, derinlik 32 (Adım 5b ek)",0.700559,0.673864,0.713683,0.701502,0.846404,0.698323,0.496779,0.678074,0.003869,-0.00421
+nb,"Naive Bayes · TF-IDF tek kelime, alpha=1 (Adım 5b)",0.760832,0.74381,0.839991,0.754615,0.873802,0.773739,0.602986,0.747877,0.002818,-0.004067
+lr,"Lojistik regresyon · TF-IDF tek kelime, C=1 (Adım 5b)",0.78251,0.772987,0.859991,0.793716,0.84698,0.764074,0.692432,0.778296,0.002119,-0.005309
+nb_son,"Naive Bayes · sayım (1–2), alpha=3 (Adım 8b)",0.783793,0.778055,0.847539,0.817202,0.81031,0.738045,0.746743,0.781997,0.00268,-0.003942
+lr_son,"Lojistik regresyon · TF-IDF (1–2), C=1 (Adım 8b, ANA MODEL)",0.796647,0.788004,0.874897,0.80651,0.856619,0.780619,0.712853,0.790496,0.002499,-0.002492
