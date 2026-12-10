@@ -1,0 +1,6 @@
+kume,tweet,olumlu_orani,olumlu_tahmin_payi,yakalanan_olumlu,ozgulluk
+Çapraz doğrulama (kat dışı),130848,0.582676,0.621836,0.861357,0.71257
+Test kasası,32751,0.582852,0.619065,0.856619,0.712853
+Zaman deneyi (1–15 Haziran),44883,0.588419,0.6195,0.8532,0.714611
+Kayma A (16 Haziran),4989,0.341551,0.493285,0.860329,0.697108
+Kayma B (17–25 Haziran),44908,0.0,0.285896,,0.714104

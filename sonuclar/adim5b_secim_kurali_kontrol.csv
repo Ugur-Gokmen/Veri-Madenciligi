@@ -1,0 +1,5 @@
+model,kural,pay,esik,secilen_deger,secilen_makro_f1,esige_uzaklik
+Lojistik regresyon,1 standart sapma (kullanılan),0.001458,0.777444,1.0,0.778296,0.000852
+Lojistik regresyon,1 standart hata (std/√5),0.000652,0.77825,1.0,0.778296,4.6e-05
+Naive Bayes,1 standart sapma (kullanılan),0.002818,0.745059,1.0,0.747877,0.002818
+Naive Bayes,1 standart hata (std/√5),0.00126,0.746617,1.0,0.747877,0.00126

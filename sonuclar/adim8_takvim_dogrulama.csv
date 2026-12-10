@@ -1,0 +1,12 @@
+tarih,haftanin_gunu,grup,aktif_saat_sayisi,toplam_tweet,kismi_gun_bayragi,kucuk_gun_bayragi,blok_17_25_bayragi,olay_gunu_bayragi,olay_adi,bosluk_sonrasi,isaretli_konu_sayisi,en_buyuk_mutlak_z,isaretli_konular,if_skor,if_isaret,if_tohum_sayisi,sinif,sonuc
+2009-05-10,Pazar,Pazar,15,4994,0,0,0,1,Anneler Günü,0,2,12.122378,"K3 (+6.3), K15 (+12.1)",0.555437,1,20,Dondurulmuş olay günü,İSABET
+2009-05-30,Cumartesi,Cumartesi,24,4982,0,0,0,1,BGT Finali,0,0,1.56315,,0.385347,0,0,,kaçtı (işaretlenmedi)
+2009-06-04,Perşembe,Hafta içi,8,4989,1,0,0,1,NBA Finalleri,0,0,1.660308,,0.440048,0,0,,kaçtı (işaretlenmedi)
+2009-06-05,Cuma,Hafta içi,16,4992,0,0,0,1,NBA Finalleri,0,0,2.5059,,0.443101,0,0,,kaçtı (işaretlenmedi)
+2009-06-06,Cumartesi,Cumartesi,24,4983,0,0,0,1,NBA Finalleri,0,0,1.05015,,0.372454,0,0,,kaçtı (işaretlenmedi)
+2009-06-07,Pazar,Pazar,22,4985,0,0,0,1,NBA Finalleri,0,0,1.454438,,0.378127,0,0,,kaçtı (işaretlenmedi)
+2009-06-14,Pazar,Pazar,3,4994,1,0,0,1,İran Seçimi + NBA Finalleri,1,1,3.851243,K17 (+3.9),0.42404,0,0,Kısmi saat kapsamı (≤12 saat),"işaretlendi, ama veri toplama özelliğiyle açıklanıyor"
+2009-06-15,Pazartesi,Hafta içi,24,4992,0,0,0,1,İran Seçimi,0,0,1.400172,,0.398315,0,0,,kaçtı (işaretlenmedi)
+2009-06-16,Salı,Hafta içi,24,4989,0,0,0,1,İran Seçimi,0,0,2.640256,,0.446584,0,0,,kaçtı (işaretlenmedi)
+2009-06-17,Çarşamba,Hafta içi,24,4987,0,0,1,1,İran Seçimi,0,2,4.848107,"K4 (-4.2), K16 (+4.8)",0.521361,1,20,17–25 Haziran bloğu (toplama artefaktı),"işaretlendi, ama veri toplama özelliğiyle açıklanıyor"
+2009-06-21,Pazar,Pazar,10,4986,1,0,1,1,Babalar Günü,0,4,5.090767,"K2 (-3.5), K4 (-5.1), K5 (+4.7), K16 (+4.0)",0.587257,1,20,17–25 Haziran bloğu (toplama artefaktı),"işaretlendi, ama veri toplama özelliğiyle açıklanıyor"

@@ -1,0 +1,49 @@
+Karar agaci (derinlik 4, 500 kelime, var/yok gosterimi) - export_text
+"<= 0.5" = kelime tweet'te yok, "> 0.5" = kelime var
+
+|--- not <= 0.5
+|   |--- sad <= 0.5
+|   |   |--- you <= 0.5
+|   |   |   |--- miss <= 0.5
+|   |   |   |   |--- class: olumlu
+|   |   |   |--- miss >  0.5
+|   |   |   |   |--- class: olumsuz
+|   |   |--- you >  0.5
+|   |   |   |--- miss <= 0.5
+|   |   |   |   |--- class: olumlu
+|   |   |   |--- miss >  0.5
+|   |   |   |   |--- class: olumsuz
+|   |--- sad >  0.5
+|   |   |--- but <= 0.5
+|   |   |   |--- happy <= 0.5
+|   |   |   |   |--- class: olumsuz
+|   |   |   |--- happy >  0.5
+|   |   |   |   |--- class: olumsuz
+|   |   |--- but >  0.5
+|   |   |   |--- soon <= 0.5
+|   |   |   |   |--- class: olumsuz
+|   |   |   |--- soon >  0.5
+|   |   |   |   |--- class: olumlu
+|--- not >  0.5
+|   |--- wait <= 0.5
+|   |   |--- you <= 0.5
+|   |   |   |--- thanks <= 0.5
+|   |   |   |   |--- class: olumsuz
+|   |   |   |--- thanks >  0.5
+|   |   |   |   |--- class: olumlu
+|   |   |--- you >  0.5
+|   |   |   |--- sad <= 0.5
+|   |   |   |   |--- class: olumlu
+|   |   |   |--- sad >  0.5
+|   |   |   |   |--- class: olumsuz
+|   |--- wait >  0.5
+|   |   |--- can <= 0.5
+|   |   |   |--- about <= 0.5
+|   |   |   |   |--- class: olumsuz
+|   |   |   |--- about >  0.5
+|   |   |   |   |--- class: olumlu
+|   |   |--- can >  0.5
+|   |   |   |--- but <= 0.5
+|   |   |   |   |--- class: olumlu
+|   |   |   |--- but >  0.5
+|   |   |   |   |--- class: olumlu

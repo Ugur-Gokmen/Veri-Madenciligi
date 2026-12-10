@@ -1,0 +1,4 @@
+model,ayar,dogruluk,makro_f1,roc_auc
+Taban çizgisi (çoğunluk sınıfı),-,0.5827 ± 0.0022,0.3682 ± 0.0009,0.5000 ± 0.0000
+Naive Bayes + TF-IDF,alpha=1,0.7650 ± 0.0024,0.7479 ± 0.0028,0.8443 ± 0.0023
+Lojistik regresyon + TF-IDF,C=1,0.7879 ± 0.0018,0.7783 ± 0.0021,0.8639 ± 0.0018

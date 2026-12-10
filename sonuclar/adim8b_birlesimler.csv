@@ -1,0 +1,4 @@
+grup,secenek,sozluk,lr_makro_f1,lr_std,lr_roc_auc,nb_makro_f1,nb_std,nb_roc_auc
+Birleşim,TF-IDF (1–2) + Porter kökü,45347,0.79151,0.0029,0.876808,0.773788,0.003148,0.863739
+Birleşim,TF-IDF (1–2) + durak (olumsuzlamalar korunarak),25429,0.775029,0.002032,0.860017,0.756362,0.002699,0.845504
+Birleşim,Sayım (1–2),46838,0.780306,0.001429,0.856642,0.780966,0.002111,0.852236

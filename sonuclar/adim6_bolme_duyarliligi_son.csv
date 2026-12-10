@@ -1,0 +1,11 @@
+model,bolme,n_egitim,n_sinav,makro_f1,std,dogruluk,roc_auc
+"Lojistik regresyon · TF-IDF (1–2), C=1",Rastgele 5 kat (eğitim havuzu),104678,26170,0.789572,0.003091,0.798377,0.876449
+"Lojistik regresyon · TF-IDF (1–2), C=1",Kullanıcıya göre gruplu 5 kat (eğitim havuzu),104678,26170,0.790496,0.002499,0.799263,0.876355
+"Lojistik regresyon · TF-IDF (1–2), C=1",Kullanıcıya göre ayrılmış test kasası,130848,32751,0.788004,,0.796647,0.874897
+"Lojistik regresyon · TF-IDF (1–2), C=1",Zamana göre (a) tüm 1–15 Haziran,118716,44883,0.786949,,0.796159,0.87246
+"Lojistik regresyon · TF-IDF (1–2), C=1",Zamana göre (b) yalnızca yeni kullanıcılar,118716,39330,0.786327,,0.794966,0.872343
+"Naive Bayes · sayım (1–2), alpha=3",Rastgele 5 kat (eğitim havuzu),104678,26170,0.782325,0.002385,0.788014,0.852825
+"Naive Bayes · sayım (1–2), alpha=3",Kullanıcıya göre gruplu 5 kat (eğitim havuzu),104678,26170,0.781997,0.00268,0.787738,0.852578
+"Naive Bayes · sayım (1–2), alpha=3",Kullanıcıya göre ayrılmış test kasası,130848,32751,0.778055,,0.783793,0.847539
+"Naive Bayes · sayım (1–2), alpha=3",Zamana göre (a) tüm 1–15 Haziran,118716,44883,0.776942,,0.782902,0.848307
+"Naive Bayes · sayım (1–2), alpha=3",Zamana göre (b) yalnızca yeni kullanıcılar,118716,39330,0.776947,,0.782354,0.847865

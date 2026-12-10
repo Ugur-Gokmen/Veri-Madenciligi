@@ -1,0 +1,4 @@
+alt_kume,tweet,olumlu_orani,dogruluk,makro_f1,roc_auc
+Eğitimde birebir aynısı VAR,731,0.71409,0.923393,0.903332,0.963707
+Eğitimde birebir aynısı YOK,32020,0.579856,0.793754,0.785503,0.871982
+Tümü,32751,0.582852,0.796647,0.788004,0.874897
