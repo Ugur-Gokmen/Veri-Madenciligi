@@ -1169,7 +1169,7 @@ print(pd.DataFrame(taban_ozet)[['konu_no', 'kararlilik', 'ort_jaccard', 'taban_a
 
 md("""
 ---
-## 5.2 İsimlendirme · Bağımsız İsimlendirme Uyumu ve Uzlaşılan Konular
+## 5.3c İsimlendirme · Bağımsız Uyum ve Uzlaşılan Konular
 Bu bölüm `sonuclar/isimlendirme_uzlasma.csv` ve `sonuclar/adim5_konu_kararlilik_k20.csv` özet tablolarını okuyarak (tweet metni **içermeden**) kodlayıcılar arası uyum ölçülerini, kategori dağılımlarını, isimlendirilebilir konu oranlarını, uzlaşılan konu–kararlılık eşlemesini ve *isimlendirilmiş ama kararsız* konuları raporlar.
 """)
 
@@ -2571,7 +2571,7 @@ md("""
 
 md("""
 ---
-## 5.15 Takvim örüntüsü ek analizi (ön kayıtlı; hoca cevabı bekleniyor)
+## 5.15 Takvim örüntüsü ek analizi (ön kayıtlı; ek bulgu: haftalık örüntü, takvim olayı sayılmaz)
 Yukarıdaki `5.15 ÖN KAYIT` kuralları değiştirilmeden uygulanmıştır: birincil seri `gunluk_konu_serisi_saat_std.csv` (`topic_id != -1` paydasıyla saat-standardizasyonlu günlük yumuşak pay), duyarlılık serisi ise aynı uygunluk koşullarıyla `gunluk_konu_serisi_ham.csv` serisidir (`k=20` ve `k=50` sonuçları değişmez; çıktılarda tweet metni yoktur).
 """)
 
@@ -3375,6 +3375,17 @@ print(df_516_saat.to_string(index=False))
 """
 )
 
+md("""
+---
+## 5.17 Sonuç: konu–olay eşleşmesi şartı
+- Hocamızın yönlendirmesi doğrultusunda katalogdaki "en az iki konunun takvimdeki bir olayla eşleştirilmesi" şartı **en az iki FARKLI konunun** birer takvim olayıyla eşleşmesini gerektirir; aynı konunun iki olayla eşleşmesi tek başına yeterli değildir.
+- Bu kapsamda `L0` (`k=20, 30, 50`) ve ön kayıtlı `10` yapılandırma (`L1`, `L2` × `k ∈ {15, 20, 30, 40, 50}`) olmak üzere toplam **`13` yapılandırma** denenmiştir (`L0` sonuçları ve `5.15` sonuçları değişmemiştir).
+- Ön kayıtlı `10` yapılandırmanın **hiçbirinde iki-konu koşulu sağlanmamıştır (`0/10`)**: yalnızca Anneler Günü için `3` yapılandırmada içerik kuralını geçen aday konu çıkmış (`L1 k=50` Konu `38`: kesinlik `%13,76`; `L2 k=15` Konu `12`: `%3,96`; `L2 k=40` Konu `34`: `%14,88`), Babalar Günü, BGT Finali, İran Seçimi ve NBA Finalleri için hiçbir yapılandırmada konu oluşmamıştır (`8.` madde insan adımı tetiklenmemiştir).
+- Önceki `L0 k=20` modelinde Konu `3` iki olayda tam eşleşmiş olsa da iki kodlayıcı tarafından *"Bulgu değildir"* işaretlenmiştir; Konu `15` yalnızca yumuşak tanımda eşleşmiştir ve tüm konu düzeyi eşleşmeleri olay terimli tweet'lerden kaynaklanmaktadır (`5.12` terimsiz oranlar `0,97×–1,08×`). `L0 k=50`'de ise yalnızca Konu `3` kararlı (`0,88`) ve zamanda eşleşmiş olup kesinliği `%10,7` (Anneler) / `%4,5` (Babalar) düzeyindedir; Konu `48` (NBA) kararsız (`0,48`) ve eşleşmemiştir.
+- Terim düzeyinde (`5.7`) dört olay eşleşmiştir (Anneler Günü `8,45×`, Babalar Günü `8,55×`, BGT Finali `13,58×`, NBA `14` Haziran `8,48×`); bu sonuçlar **"konu modeli dışı, sözlük tabanlı"** destekleyici kanıttır.
+- Haftalık takvim örüntüleri (`5.15`: Konu `4` Cuma `1,19×`, `p_holm = 0,0052`; Konu `0` hafta içi `1,27×`, `p_holm = 0,0005`) **"ek bulgu"**dur ve takvim olayı sayılmaz.
+""")
+
 # ==============================================================================
 # STEP 4: OLAP STAR SCHEMA, POWER BI & ANOMALY INPUTS
 # ==============================================================================
@@ -3957,7 +3968,7 @@ plt.show()
 md("""
 ---
 ### KARAR (Adım 4 OLAP, Adım 5 Tamamlama ve Adım 7 Kümeleme):
-*(İsimlendirme `isim_A / isim_B / uzlasilan_isim` girişleri ve sonraki adımlar için grup onayı beklenmektedir.)*
+İsimlendirme tamamlandı (uzlaşılan: 14/20 isimlendirilebilir).
 """)
 
 md("""
